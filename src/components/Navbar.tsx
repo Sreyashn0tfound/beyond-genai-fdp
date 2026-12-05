@@ -58,31 +58,31 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
   ];
 
   return (
-    <header className="no-print fixed inset-x-0 top-0 z-50 border-b border-[#bcd1f5]/[0.07] bg-[#060910]/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 sm:px-10">
-        <Link href="/" className="group flex items-center gap-3">
-          <BrandLogo size={32} className="transition duration-300 group-hover:scale-105" />
+    <header className="no-print pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-3.5 sm:px-6">
+      <div className="liquid-glass-nav pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full px-4 sm:px-6">
+        <Link href="/" className="group flex items-center gap-2.5">
+          <BrandLogo size={30} className="transition duration-300 group-hover:scale-105" />
           <div className="flex flex-col leading-none">
-            <span className="text-[14px] font-medium tracking-tight text-[#edf1f7]">
+            <span className="text-[13.5px] font-medium tracking-tight text-white">
               Beyond GenAI
             </span>
-            <span className="mt-0.5 font-mono text-[10px] tracking-wider text-[#7f8da6]">
+            <span className="mt-0.5 font-mono text-[9.5px] tracking-wider text-[#9db0cf]">
               NCET · CSE (AI &amp; ML)
             </span>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-1 md:flex">
           {links.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-[13px] transition ${
+                className={`rounded-full px-3.5 py-1.5 text-[12.5px] transition ${
                   active
-                    ? "font-medium text-[#edf1f7]"
-                    : "text-[#8d9ab0] hover:text-[#edf1f7]"
+                    ? "bg-white/[0.12] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+                    : "text-[#a4b2c9] hover:bg-white/[0.06] hover:text-white"
                 }`}
               >
                 {item.label}
@@ -91,13 +91,13 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {!authChecked ? (
             <div className="h-8 w-20" />
           ) : signedInUser ? (
             <button
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#bcd1f5]/18 bg-[#bcd1f5]/[0.05] px-4 py-1.5 text-[12px] text-[#edf1f7] transition hover:border-[#bcd1f5]/35 hover:bg-[#bcd1f5]/[0.1]"
+              className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] text-white"
             >
               <LogOut className="h-3.5 w-3.5 text-[#a6c1ee]" />
               Sign Out
@@ -106,7 +106,7 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
             <>
               <Link
                 href="/hub"
-                className="hidden rounded-full border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-1.5 text-[12px] text-[#c7d3e6] transition hover:border-[#bcd1f5]/25 hover:text-white sm:inline-flex"
+                className="liquid-pill hidden rounded-full px-4 py-1.5 text-[12px] text-[#dce6f7] sm:inline-flex"
               >
                 Sign In
               </Link>

@@ -57,11 +57,11 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#060910] text-[#edf1f7]">
+    <div className="min-h-screen bg-transparent text-[#f2f5fa]">
       <Navbar onOpenRegister={() => setRegisterOpen(true)} />
 
       {/* ── HERO SECTION ── */}
-      <section className="relative overflow-hidden pt-20">
+      <section className="relative overflow-hidden pt-24">
         <div
           className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-80"
           style={{ backgroundImage: "url('/assets/hero-backdrop.jpg')" }}
@@ -79,8 +79,8 @@ export default function HomePage() {
               transition={{ duration: 0.7 }}
               className="z-10 lg:col-span-5"
             >
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#bcd1f5]/15 bg-[#060910]/45 px-3.5 py-1 font-mono text-[11px] tracking-wide text-[#a6c1ee] backdrop-blur-md">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#8cb5ff]" />
+              <div className="liquid-pill mb-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[11px] tracking-wide text-[#c8daf7]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#8cb5ff] shadow-[0_0_8px_#8cb5ff]" />
                 FIVE-DAY ONLINE FDP · 14–18 DEC 2026
               </div>
 
@@ -109,7 +109,7 @@ export default function HomePage() {
                 </button>
                 <Link
                   href="/hub"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#bcd1f5]/15 bg-[#bcd1f5]/[0.04] px-5 py-3 text-[13px] text-[#d3ddef] backdrop-blur-md transition hover:border-[#bcd1f5]/30 hover:bg-[#bcd1f5]/[0.08]"
+                  className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-[13px] text-[#e4ecf9]"
                 >
                   Open Faculty Hub
                   <ArrowUpRight className="h-3.5 w-3.5" />

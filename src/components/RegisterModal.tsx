@@ -78,7 +78,7 @@ export function RegisterModal({ open, onClose }: RegisterModalProps) {
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-[#bcd1f5]/14 bg-[#080c15] p-7 shadow-2xl sm:p-9"
+        className="liquid-glass-modal relative w-full max-w-md overflow-hidden rounded-[28px] p-7 sm:p-9"
         onClick={(e) => e.stopPropagation()}
       >
         <button

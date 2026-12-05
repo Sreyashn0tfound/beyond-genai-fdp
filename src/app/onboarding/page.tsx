@@ -137,7 +137,7 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#060910] text-[#edf1f7]">
+    <div className="min-h-screen bg-transparent text-[#f2f5fa]">
       <Navbar />
 
       <main className="mx-auto max-w-3xl px-6 pb-24 pt-28 sm:px-10">

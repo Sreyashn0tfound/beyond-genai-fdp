@@ -224,7 +224,7 @@ export default function FacultyHubPage() {
       : `https://beyond-genai-ncet.vercel.app/verify/${participant?.certId ?? "NCET"}`;
 
   return (
-    <div className="min-h-screen bg-[#060910] text-[#edf1f7]">
+    <div className="min-h-screen bg-transparent text-[#f2f5fa]">
       <Navbar />
 
       {loadingUser ? (
@@ -356,10 +356,10 @@ export default function FacultyHubPage() {
             </div>
           </section>
 
-          {/* Subtle Sticky Jump Bar + Day Switcher */}
-          <div className="no-print sticky top-16 z-40 border-b border-[#bcd1f5]/[0.08] bg-[#060910]/85 backdrop-blur-xl">
-            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-6 py-3 sm:px-10">
-              <div className="flex flex-wrap items-center gap-5 text-xs text-[#8d9ab0]">
+          {/* Floating Apple Liquid Glass Jump Pill */}
+          <div className="no-print sticky top-20 z-40 px-4 py-3 sm:px-6">
+            <div className="liquid-glass-nav mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 rounded-full px-5 py-2.5">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#a4b2c9]">
                 <a href="#attendance" className="hover:text-white">
                   Attendance
                 </a>
@@ -380,15 +380,15 @@ export default function FacultyHubPage() {
                 </a>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 {FDP_DAYS.map((d) => (
                   <button
                     key={d.day}
                     onClick={() => setSelectedDay(d.day)}
                     className={`rounded-full px-2.5 py-1 font-mono text-[11px] transition ${
                       selectedDay === d.day
-                        ? "bg-[#a6c1ee]/18 text-[#edf1f7]"
-                        : "text-[#6e7c94] hover:text-[#c7d3e6]"
+                        ? "bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+                        : "text-[#8d9ab0] hover:text-white"
                     }`}
                   >
                     D0{d.day}
