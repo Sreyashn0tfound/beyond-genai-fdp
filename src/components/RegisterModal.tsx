@@ -74,11 +74,11 @@ export function RegisterModal({ open, onClose }: RegisterModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#04070d]/72 p-4"
       onClick={onClose}
     >
       <div
-        className="liquid-glass-modal relative w-full max-w-md overflow-hidden rounded-[28px] p-7 sm:p-9"
+        className="glass glass-sheet relative w-full max-w-md overflow-hidden p-7 sm:p-9"
         onClick={(e) => e.stopPropagation()}
       >
         <button

@@ -59,14 +59,15 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
 
   return (
     <header className="no-print pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-3.5 sm:px-6">
-      <div className="liquid-glass-nav pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full px-4 sm:px-6">
+      {/* True Glass Capsule Chrome (no nested backdrop-filters inside) */}
+      <div className="glass glass-pill glass-smoke pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-5">
         <Link href="/" className="group flex items-center gap-2.5">
           <BrandLogo size={30} className="transition duration-300 group-hover:scale-105" />
           <div className="flex flex-col leading-none">
             <span className="text-[13.5px] font-medium tracking-tight text-white">
               Beyond GenAI
             </span>
-            <span className="mt-0.5 font-mono text-[9.5px] tracking-wider text-[#9db0cf]">
+            <span className="mt-0.5 font-mono text-[9.5px] tracking-wider text-[#a7b7d1]">
               NCET · CSE (AI &amp; ML)
             </span>
           </div>
@@ -81,8 +82,8 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
                 href={item.href}
                 className={`rounded-full px-3.5 py-1.5 text-[12.5px] transition ${
                   active
-                    ? "bg-white/[0.12] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
-                    : "text-[#a4b2c9] hover:bg-white/[0.06] hover:text-white"
+                    ? "glass-plate font-medium text-white"
+                    : "text-[#aebcd3] hover:bg-white/[0.06] hover:text-white"
                 }`}
               >
                 {item.label}
@@ -91,13 +92,13 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {!authChecked ? (
             <div className="h-8 w-20" />
           ) : signedInUser ? (
             <button
               onClick={handleSignOut}
-              className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] text-white"
+              className="glass-plate inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] text-white transition hover:bg-white/[0.18]"
             >
               <LogOut className="h-3.5 w-3.5 text-[#a6c1ee]" />
               Sign Out
@@ -106,7 +107,7 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
             <>
               <Link
                 href="/hub"
-                className="liquid-pill hidden rounded-full px-4 py-1.5 text-[12px] text-[#dce6f7] sm:inline-flex"
+                className="hidden rounded-full px-3.5 py-1.5 text-[12px] text-[#dce6f7] transition hover:bg-white/[0.08] sm:inline-flex"
               >
                 Sign In
               </Link>

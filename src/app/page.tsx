@@ -79,7 +79,7 @@ export default function HomePage() {
               transition={{ duration: 0.7 }}
               className="z-10 lg:col-span-5"
             >
-              <div className="liquid-pill mb-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[11px] tracking-wide text-[#c8daf7]">
+              <div className="glass glass-pill glass-clear mb-6 inline-flex items-center gap-2 px-3.5 py-1 font-mono text-[11px] tracking-wide text-[#dce8ff]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#8cb5ff] shadow-[0_0_8px_#8cb5ff]" />
                 FIVE-DAY ONLINE FDP · 14–18 DEC 2026
               </div>
@@ -102,14 +102,14 @@ export default function HomePage() {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <button
                   onClick={() => setRegisterOpen(true)}
-                  className="btn-cerulean inline-flex items-center gap-2 rounded-full px-6 py-3 text-[13px] font-medium"
+                  className="glass glass-pill glass-tinted inline-flex items-center gap-2 px-6 py-3 text-[13px] font-medium"
                 >
                   <Radio className="h-3.5 w-3.5" />
                   Register Free
                 </button>
                 <Link
                   href="/hub"
-                  className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-[13px] text-[#e4ecf9]"
+                  className="glass glass-pill glass-clear inline-flex items-center gap-1.5 px-5 py-3 text-[13px] text-[#edf3ff]"
                 >
                   Open Faculty Hub
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -137,7 +137,7 @@ export default function HomePage() {
                   key={`${activeArtifact.id}-m1`}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="glass-telemetry pointer-events-none absolute -right-2 top-6 hidden w-48 rounded-2xl p-4 sm:block"
+                  className="glass glass-abs pointer-events-none -right-2 top-6 hidden w-48 p-4 sm:block"
                 >
                   <div className="flex items-center justify-between text-[11px] text-[#b8c6de]">
                     <span>{activeArtifact.metric1Label}</span>
@@ -167,7 +167,7 @@ export default function HomePage() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.08 }}
-                  className="glass-telemetry pointer-events-none absolute -right-3 bottom-16 hidden w-48 rounded-2xl p-4 sm:block"
+                  className="glass glass-abs pointer-events-none -right-3 bottom-16 hidden w-48 p-4 sm:block"
                 >
                   <div className="flex items-center justify-between text-[11px] text-[#b8c6de]">
                     <span>{activeArtifact.metric2Label}</span>

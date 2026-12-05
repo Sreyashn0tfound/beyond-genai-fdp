@@ -356,10 +356,10 @@ export default function FacultyHubPage() {
             </div>
           </section>
 
-          {/* Floating Apple Liquid Glass Jump Pill */}
+          {/* Floating Glass Capsule Jump Bar (no nested filters inside) */}
           <div className="no-print sticky top-20 z-40 px-4 py-3 sm:px-6">
-            <div className="liquid-glass-nav mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 rounded-full px-5 py-2.5">
-              <div className="flex flex-wrap items-center gap-4 text-xs text-[#a4b2c9]">
+            <div className="glass glass-pill glass-smoke mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-5 py-2.5">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#aebcd3]">
                 <a href="#attendance" className="hover:text-white">
                   Attendance
                 </a>
@@ -387,7 +387,7 @@ export default function FacultyHubPage() {
                     onClick={() => setSelectedDay(d.day)}
                     className={`rounded-full px-2.5 py-1 font-mono text-[11px] transition ${
                       selectedDay === d.day
-                        ? "bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+                        ? "glass-plate text-white"
                         : "text-[#8d9ab0] hover:text-white"
                     }`}
                   >
