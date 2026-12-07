@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { BrandLogo } from "@/components/BrandLogo";
+import { CredentialPassCard } from "@/components/CredentialPassCard";
 import { FDP_DAYS, FDP_INFO } from "@/lib/fdp-data";
 import {
   markAttendance,
@@ -217,7 +218,7 @@ export default function FacultyHubPage() {
       : `https://horizon.veltrex.co.in/verify/${participant?.certId ?? "NCET"}`;
 
   return (
-    <div className="min-h-screen bg-transparent text-[#eef0f5]">
+    <div className="min-h-screen bg-[#0b0d12] text-[#eef0f5]">
       <Navbar />
 
       {loadingUser ? (
@@ -286,8 +287,8 @@ export default function FacultyHubPage() {
         /* ── ZEN-NEBULA WORKSPACE LAYOUT FOR FACULTY HUB ── */
         <div className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6">
           <div className="grid items-start gap-6 lg:grid-cols-[248px_1fr]">
-            {/* Left Zen-Nebula Floating Sidebar */}
-            <aside className="no-print nebula-bar space-y-5 p-4 lg:sticky lg:top-20">
+            {/* Left Graphite App Sidebar */}
+            <aside className="no-print surface-card space-y-5 p-4 lg:sticky lg:top-20">
               <div>
                 <div className="flex items-center gap-2 font-mono text-[12px] text-[#a3a9b8]">
                   <span
@@ -371,8 +372,49 @@ export default function FacultyHubPage() {
               </div>
             </aside>
 
-            {/* Right Main Zen-Nebula Content Frame */}
-            <main className="min-w-0 space-y-16">
+            {/* Right Main Content Frame */}
+            <main className="min-w-0 space-y-14">
+              {/* Top 3-Card Crafted Summary Strip (with tilted physical NCET Credential Pass) */}
+              <div className="no-print grid gap-4 sm:grid-cols-3">
+                <div className="surface-card relative overflow-hidden p-5">
+                  <div className="relative z-10 max-w-[56%]">
+                    <p className="text-[12px] text-[#a3a9b8]">Attendance</p>
+                    <p className="mt-2 font-mono text-[28px] font-medium leading-none tabular-nums text-[#eef0f5]">
+                      {attendancePct}%
+                    </p>
+                    <p className="mt-3 font-mono text-[11px] tabular-nums text-[#4cc38a]">
+                      {participant.attendedDays.length} of 5{" "}
+                      <span className="text-[#767e91]">verified</span>
+                    </p>
+                  </div>
+                  <CredentialPassCard
+                    holderName={participant.certificateName || participant.name}
+                    certId={participant.certId}
+                    className="absolute -bottom-3 -right-3 -rotate-6"
+                  />
+                </div>
+
+                <div className="surface-card p-5">
+                  <p className="text-[12px] text-[#a3a9b8]">Selected session</p>
+                  <p className="mt-2 font-mono text-[24px] font-medium leading-none tabular-nums text-[#eef0f5]">
+                    Day 0{selectedDay}
+                  </p>
+                  <p className="mt-3 truncate text-[12px] text-[#767e91]">
+                    {activeDayData.speaker.name}
+                  </p>
+                </div>
+
+                <div className="surface-card p-5">
+                  <p className="text-[12px] text-[#a3a9b8]">Guided submissions</p>
+                  <p className="mt-2 font-mono text-[28px] font-medium leading-none tabular-nums text-[#eef0f5]">
+                    {mySubmissions.length}
+                  </p>
+                  <p className="mt-3 font-mono text-[11px] text-[#767e91]">
+                    {eligibleForCert ? "Certificate unlocked" : "80% unlocks cert"}
+                  </p>
+                </div>
+              </div>
+
               <div className="no-print surface-card p-6 sm:p-8">
                 <p className="font-mono text-[12px] text-[#7a8296]">
                   Day {selectedDay} · {activeDayData.date} · {FDP_INFO.time}

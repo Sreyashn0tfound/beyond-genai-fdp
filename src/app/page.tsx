@@ -6,31 +6,37 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Clock, Users, ShieldCheck, Check } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { BrandLogo } from "@/components/BrandLogo";
-import { ParticleArtifact } from "@/components/ParticleArtifact";
+import { ParticleArtifact, type ArtifactPin } from "@/components/ParticleArtifact";
+import { HeroHubPreview } from "@/components/HeroHubPreview";
 import { RegisterModal } from "@/components/RegisterModal";
 import { FDP_DAYS, FDP_INFO, HERO_ARTIFACTS } from "@/lib/fdp-data";
 
-function useCountdown(targetIso: string) {
-  const [left, setLeft] = useState({ days: 7, hours: 8 });
-  useEffect(() => {
-    const update = () => {
-      const diff = Math.max(0, new Date(targetIso).getTime() - Date.now());
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      setLeft({ days, hours });
-    };
-    update();
-    const id = setInterval(update, 30000);
-    return () => clearInterval(id);
-  }, [targetIso]);
-  return left;
-}
+const ARTIFACT_PINS: Record<string, ArtifactPin[]> = {
+  bonsai: [
+    { label: "14–18 Dec · 6–8 PM", anchorX: 34, anchorY: 27, tagX: 16, tagY: 16, accent: true },
+    { label: "Dr. Kumaran U.", anchorX: 66, anchorY: 32, tagX: 84, tagY: 20 },
+    { label: "Multimodal & SLMs", anchorX: 30, anchorY: 56, tagX: 15, tagY: 66 },
+    { label: "80% verified e-cert", anchorX: 68, anchorY: 74, tagX: 84, tagY: 82 },
+  ],
+  astrolabe: [
+    { label: "Day 2 · Research AI", anchorX: 36, anchorY: 26, tagX: 16, tagY: 16, accent: true },
+    { label: "BIT Bengaluru Dean", anchorX: 67, anchorY: 32, tagX: 85, tagY: 22 },
+    { label: "Consensus · Zotero", anchorX: 31, anchorY: 58, tagX: 15, tagY: 68 },
+    { label: "Human-verified citations", anchorX: 66, anchorY: 74, tagX: 83, tagY: 83 },
+  ],
+  crane: [
+    { label: "Day 4 · Agentic AI", anchorX: 38, anchorY: 30, tagX: 17, tagY: 17, accent: true },
+    { label: "Paneendra · Oracle", anchorX: 68, anchorY: 34, tagX: 85, tagY: 22 },
+    { label: "LangGraph · CrewAI", anchorX: 32, anchorY: 58, tagX: 15, tagY: 68 },
+    { label: "Multi-agent workflows", anchorX: 66, anchorY: 74, tagX: 83, tagY: 83 },
+  ],
+};
 
 export default function HomePage() {
   const [registerOpen, setRegisterOpen] = useState(false);
   const [artifactIdx, setArtifactIdx] = useState(0);
+  const [renderMode, setRenderMode] = useState<"glyphs" | "sculpture">("glyphs");
   const [selectedDay, setSelectedDay] = useState(1);
-  const countdown = useCountdown(FDP_INFO.startIso);
 
   const activeArtifact = HERO_ARTIFACTS[artifactIdx];
   const currentDay = FDP_DAYS.find((d) => d.day === selectedDay) ?? FDP_DAYS[0];
@@ -45,35 +51,44 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-transparent text-[#eef0f5]">
+    <div className="min-h-screen bg-[#0b0d12] text-[#eef0f5]">
       <Navbar onOpenRegister={() => setRegisterOpen(true)} />
 
-      {/* ── HERO SCENE (Zen-Nebula smoked glass + Saltmere centerpiece) ── */}
-      <section className="relative overflow-hidden pt-20">
-        <div className="god-rays pointer-events-none absolute inset-0" />
+      {/* ── FULL-BLEED SCENE HERO (hero-backdrop.jpg in full glory + Rising Product Window) ── */}
+      <section className="relative overflow-hidden border-b border-[#eef0f5]/[0.08] pt-20">
+        {/* Actual atmospheric pine & midnight water photograph */}
+        <div
+          className="pointer-events-none absolute inset-0 bg-cover bg-top bg-no-repeat"
+          style={{ backgroundImage: "url('/assets/hero-backdrop.jpg')" }}
+        />
+        {/* Subtle reading-zone vignette on left + bottom blend into #0b0d12 */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 56% 62% at 24% 38%, rgba(11,13,18,0.68) 0%, rgba(11,13,18,0.18) 70%, transparent 100%), linear-gradient(180deg, rgba(11,13,18,0.28) 0%, rgba(11,13,18,0.12) 48%, rgba(11,13,18,0.86) 84%, #0b0d12 100%)",
+          }}
+        />
 
-        <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-16 sm:px-8 lg:pb-24 lg:pt-24">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            {/* Left Editorial Column */}
+        {/* Upper Hero Split: Calm Headline on Left, Interactive Glyph/Sculpture on Right */}
+        <div className="relative z-10 mx-auto max-w-6xl px-6 pb-10 pt-10 sm:px-8 lg:pb-14 lg:pt-14">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            {/* Left Optical Center — Zero badge clutter, two crisp actions */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="z-10 lg:col-span-5"
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-5"
             >
-              <p className="font-mono text-[12px] text-[#a3a9b8]">
-                Five-day online FDP · 14–18 December 2026
-              </p>
-
-              <h1 className="heading-display mt-4 text-[40px] text-[#eef0f5] sm:text-[56px] lg:text-[64px]">
+              <h1 className="heading-display text-[42px] text-[#eef0f5] sm:text-[58px] lg:text-[66px]">
                 Beyond
                 <br />
                 Generative AI
               </h1>
 
-              <p className="mt-5 max-w-md text-[16px] leading-[1.6] text-[#a3a9b8]">
-                Five evenings on Agentic AI, retrieval-augmented systems, research workflows and
-                responsible deployment, hosted by NCET Department of CSE (AI &amp; ML).
+              <p className="mt-5 max-w-[27rem] text-[17px] leading-[1.6] text-[#c3c9d6]">
+                Five evenings of live architecture, retrieval-augmented systems, multi-agent
+                workflows and research practice by NCET CSE (AI &amp; ML).
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -91,122 +106,136 @@ export default function HomePage() {
                   <ArrowUpRight className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
                 </Link>
               </div>
-
-              <div className="mt-10 flex items-center gap-3 border-t border-[#eef0f5]/[0.08] pt-5 text-[13px] text-[#a3a9b8]">
-                <span className="font-mono font-medium tabular-nums text-[#eef0f5]">
-                  {countdown.days}d {countdown.hours}h
-                </span>
-                <span>until Day 1 · 6:00–8:00 PM IST · Microsoft Teams</span>
-              </div>
             </motion.div>
 
-            {/* Right Interactive Sculpture + Clean Tabular Stat Overlays */}
-            <div className="relative z-10 flex items-center justify-center lg:col-span-7">
-              <div className="relative h-[360px] w-[360px] sm:h-[460px] sm:w-[460px] lg:h-[500px] lg:w-[500px]">
+            {/* Right Signature Visual: Living AI Glyph Matrix / Studio Sculpture + Pinned Callouts */}
+            <div className="flex flex-col items-center lg:col-span-7">
+              <div className="relative h-[340px] w-[340px] sm:h-[430px] sm:w-[430px] lg:h-[460px] lg:w-[460px]">
                 <ParticleArtifact
                   imageSrc={activeArtifact.image}
                   alt={activeArtifact.name}
+                  mode={renderMode}
+                  pins={ARTIFACT_PINS[activeArtifact.id] ?? []}
                   className="h-full w-full"
                 />
+              </div>
 
-                <div className="scene-stat pointer-events-none absolute -right-2 top-8 hidden w-48 p-4 sm:block">
-                  <p className="text-[12px] text-[#a3a9b8]">{activeArtifact.metric1Label}</p>
-                  <p className="mt-2 font-mono text-[22px] font-medium leading-none tabular-nums text-[#eef0f5]">
-                    {activeArtifact.metric1Value}
-                  </p>
-                  <p className="mt-2 text-[12px] text-[#7a8296]">{activeArtifact.metric1Sub}</p>
+              {/* Quiet Specimen & Render-Mode Switcher */}
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                <div className="flex items-center gap-1 rounded-[10px] border border-[#eef0f5]/[0.1] bg-[#0d1017]/85 p-1 backdrop-blur-md">
+                  {HERO_ARTIFACTS.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setArtifactIdx(idx)}
+                      className={`h-7 rounded-[7px] px-2.5 text-[12px] transition-colors ${
+                        idx === artifactIdx
+                          ? "bg-[#1c212e] font-medium text-[#eef0f5]"
+                          : "text-[#a3a9b8] hover:text-[#eef0f5]"
+                      }`}
+                    >
+                      {item.name}
+                    </button>
+                  ))}
                 </div>
 
-                <div className="scene-stat pointer-events-none absolute -right-2 bottom-20 hidden w-48 p-4 sm:block">
-                  <p className="text-[12px] text-[#a3a9b8]">{activeArtifact.metric2Label}</p>
-                  <p className="mt-2 font-mono text-[22px] font-medium leading-none tabular-nums text-[#eef0f5]">
-                    {activeArtifact.metric2Value}
-                  </p>
-                  <p className="mt-2 text-[12px] text-[#7a8296]">{activeArtifact.metric2Sub}</p>
+                <div className="flex items-center gap-1 rounded-[10px] border border-[#eef0f5]/[0.1] bg-[#0d1017]/85 p-1 font-mono text-[11px] backdrop-blur-md">
+                  <button
+                    type="button"
+                    onClick={() => setRenderMode("glyphs")}
+                    className={`h-7 rounded-[7px] px-2.5 transition-colors ${
+                      renderMode === "glyphs"
+                        ? "bg-[#1c212e] font-medium text-[#eef0f5]"
+                        : "text-[#767e91] hover:text-[#eef0f5]"
+                    }`}
+                  >
+                    Glyph matrix
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRenderMode("sculpture")}
+                    className={`h-7 rounded-[7px] px-2.5 transition-colors ${
+                      renderMode === "sculpture"
+                        ? "bg-[#1c212e] font-medium text-[#eef0f5]"
+                        : "text-[#767e91] hover:text-[#eef0f5]"
+                    }`}
+                  >
+                    Sculpture
+                  </button>
                 </div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Sculpture Switcher + Participating Institutions */}
-          <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[#eef0f5]/[0.08] pt-6 md:flex-row md:items-center">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-[12px] text-[#7a8296]">Specimen</span>
-              {HERO_ARTIFACTS.map((item, idx) => (
-                <button
-                  key={item.id}
-                  onClick={() => setArtifactIdx(idx)}
-                  className={`rounded-[8px] border px-3 py-1.5 text-[13px] transition-colors duration-150 ${
-                    idx === artifactIdx
-                      ? "border-[#6a95e8]/60 bg-[#1a1e28] font-medium text-[#eef0f5]"
-                      : "border-[#eef0f5]/[0.08] bg-transparent text-[#a3a9b8] hover:border-[#eef0f5]/[0.16] hover:text-[#eef0f5]"
-                  }`}
-                >
-                  {item.name}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#7a8296]">
-              <span>Oracle</span>
-              <span>Accenture</span>
-              <span>Akamai</span>
-              <span>BIT Bengaluru</span>
-              <span className="text-[#eef0f5]">NCET AIML</span>
-            </div>
-          </div>
+        {/* Product Window Rising From Bottom Edge of the Misty Scene */}
+        <div className="relative z-10 pt-2">
+          <HeroHubPreview onOpenRegister={() => setRegisterOpen(true)} />
         </div>
       </section>
 
-      {/* ── 3-COLUMN PROGRAMME FACTS ── */}
+      {/* ── PARTICIPATING INSTITUTIONS & PROGRAMME FACTS ── */}
       <section className="mx-auto max-w-6xl px-6 py-20 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-12 text-[13px] text-[#767e91]">
+          <span>Resource persons representing</span>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 font-medium text-[#a3a9b8]">
+            <span>Oracle</span>
+            <span>Accenture</span>
+            <span>Akamai Technologies</span>
+            <span>BIT Bengaluru</span>
+            <span>School of Computing</span>
+            <span className="text-[#eef0f5]">NCET AIML</span>
+          </div>
+        </div>
+
         <div className="grid gap-8 border-y border-[#eef0f5]/[0.08] py-12 md:grid-cols-3">
           <div>
-            <Clock className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
+            <Clock className="h-4 w-4 text-[#767e91]" strokeWidth={1.5} />
             <h3 className="mt-4 text-[18px] font-medium tabular-nums text-[#eef0f5]">
-              10 live hours
+              10 live guided hours
             </h3>
             <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">
-              Two evening hours each day from 6:00 to 8:00 PM IST, combining 35 minutes of
-              concepts, 40 minutes of live demonstrations, 20 minutes of activity and 15 minutes of
-              Q&amp;A.
+              Two evening hours each day from 6:00 to 8:00 PM IST: 35 minutes of concepts, 40
+              minutes of live demonstrations, 20 minutes of activity and 15 minutes of Q&amp;A.
             </p>
           </div>
           <div>
-            <Users className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
+            <Users className="h-4 w-4 text-[#767e91]" strokeWidth={1.5} />
             <h3 className="mt-4 text-[18px] font-medium tabular-nums text-[#eef0f5]">
-              5 resource persons
+              Open across engineering disciplines
             </h3>
             <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">
-              Led by practitioners and faculty from Oracle, Accenture, Akamai Technologies,
-              Bangalore Institute of Technology and School of Computing.
+              Designed for faculty members, research scholars and academic professionals across CSE,
+              AIML, ISE, ECE, EEE and allied departments.
             </p>
           </div>
           <div>
-            <ShieldCheck className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
+            <ShieldCheck className="h-4 w-4 text-[#767e91]" strokeWidth={1.5} />
             <h3 className="mt-4 text-[18px] font-medium tabular-nums text-[#eef0f5]">
               80% verified e-certificate
             </h3>
             <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">
-              Attendance is tracked in the Faculty hub and verified against Microsoft Teams logs.
-              Attending at least 4 of 5 sessions unlocks your QR-verifiable certificate.
+              Daily check-ins are cross-verified against Microsoft Teams attendance exports. Attend
+              at least 4 of 5 evenings to download your QR-verifiable certificate.
             </p>
           </div>
         </div>
       </section>
 
-      {/* ── 5-DAY CURRICULUM BENTO (Varied proportions, crisp solid surfaces) ── */}
-      <section id="schedule" className="mx-auto max-w-6xl px-6 py-16 sm:px-8">
+      {/* ── 5-DAY CURRICULUM BENTO (Edge-feathered studio specimens, varied grid rhythm) ── */}
+      <section id="schedule" className="mx-auto max-w-6xl px-6 py-14 sm:px-8">
         <div className="max-w-xl">
-          <p className="font-mono text-[12px] text-[#7a8296]">Curriculum · 14–18 December 2026</p>
+          <p className="font-mono text-[12px] tabular-nums text-[#767e91]">
+            Curriculum · 14–18 December 2026
+          </p>
           <h2 className="heading-display mt-3 text-[32px] text-[#eef0f5] sm:text-[42px]">
-            Five days from foundations to responsible deployment
+            Five days from foundation models to trustworthy deployment
           </h2>
         </div>
 
-        {/* Row 1: 7/5 asymmetric split */}
+        {/* Row 1: 7 / 5 asymmetric split */}
         <div className="mt-10 grid gap-6 lg:grid-cols-12">
-          <div className="surface-card p-6 lg:col-span-7">
+          <div className="surface-card p-6 sm:p-7 lg:col-span-7">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-mono text-[12px] tabular-nums text-[#6a95e8]">
@@ -229,16 +258,16 @@ export default function HomePage() {
             </div>
 
             <div className="mt-6 grid items-center gap-6 sm:grid-cols-2">
-              <div className="flex h-48 items-center justify-center overflow-hidden rounded-[10px] bg-[#07080d]">
+              <div className="flex h-52 items-center justify-center">
                 <img
                   src="/assets/hero-bonsai.jpg"
-                  alt="Foundation models specimen"
-                  className="h-full w-full object-contain"
+                  alt="Foundation models bonsai specimen"
+                  className="specimen-mask h-full w-full object-contain"
                 />
               </div>
               <div className="space-y-4">
                 <div className="nebula-tile p-4">
-                  <p className="text-[12px] text-[#7a8296]">Resource person</p>
+                  <p className="text-[12px] text-[#767e91]">Resource person</p>
                   <p className="mt-1 text-[14px] font-medium text-[#eef0f5]">
                     {FDP_DAYS[0].speaker.name}
                   </p>
@@ -250,7 +279,7 @@ export default function HomePage() {
                   {FDP_DAYS[0].topics.slice(0, 3).map((t) => (
                     <li key={t} className="flex items-start gap-2.5">
                       <Check
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#7a8296]"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#767e91]"
                         strokeWidth={1.5}
                       />
                       <span>{t}</span>
@@ -261,7 +290,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="surface-card flex flex-col justify-between p-6 lg:col-span-5">
+          <div className="surface-card flex flex-col justify-between p-6 sm:p-7 lg:col-span-5">
             <div>
               <p className="font-mono text-[12px] tabular-nums text-[#6a95e8]">
                 Day 2 · 15 Dec 2026
@@ -272,20 +301,20 @@ export default function HomePage() {
               <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">
                 {FDP_DAYS[1].demonstration}
               </p>
-              <div className="mt-6 flex h-44 items-center justify-center overflow-hidden rounded-[10px] bg-[#07080d]">
+              <div className="mt-5 flex h-44 items-center justify-center">
                 <img
                   src="/assets/hero-astrolabe.jpg"
                   alt="Research astrolabe specimen"
-                  className="h-full w-full object-contain"
+                  className="specimen-mask h-full w-full object-contain"
                 />
               </div>
             </div>
-            <div className="mt-5 flex items-center justify-between border-t border-[#eef0f5]/[0.08] pt-4">
+            <div className="mt-4 flex items-center justify-between border-t border-[#eef0f5]/[0.08] pt-4">
               <div>
                 <p className="text-[14px] font-medium text-[#eef0f5]">{FDP_DAYS[1].speaker.name}</p>
                 <p className="text-[13px] text-[#a3a9b8]">Professor &amp; Dean · BIT Bengaluru</p>
               </div>
-              <span className="font-mono text-[12px] tabular-nums text-[#7a8296]">15 Dec</span>
+              <span className="font-mono text-[12px] tabular-nums text-[#767e91]">15 Dec</span>
             </div>
           </div>
         </div>
@@ -306,11 +335,11 @@ export default function HomePage() {
                   </p>
                   <h3 className="mt-1.5 text-[18px] font-medium text-[#eef0f5]">{d.shortTheme}</h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">{d.outcome}</p>
-                  <div className="my-6 flex h-40 items-center justify-center overflow-hidden rounded-[10px] bg-[#07080d]">
+                  <div className="my-5 flex h-40 items-center justify-center">
                     <img
                       src={imgs[i]}
                       alt={d.theme}
-                      className="h-full w-full object-contain"
+                      className="specimen-mask h-full w-full object-contain"
                     />
                   </div>
                 </div>
@@ -328,7 +357,7 @@ export default function HomePage() {
 
       {/* ── INTERACTIVE DAY DEEP-DIVE (Giant tabular numerals 01–05) ── */}
       <section id="speakers" className="mx-auto max-w-6xl px-6 py-24 sm:px-8">
-        <p className="font-mono text-[12px] text-[#7a8296]">Session breakdown</p>
+        <p className="font-mono text-[12px] text-[#767e91]">Session syllabus</p>
         <h2 className="heading-display mt-2 text-[28px] text-[#eef0f5] sm:text-[36px]">
           Inspect each evening in detail
         </h2>
@@ -339,6 +368,7 @@ export default function HomePage() {
             return (
               <button
                 key={d.day}
+                type="button"
                 onClick={() => setSelectedDay(d.day)}
                 className={`heading-display font-mono text-[44px] tabular-nums transition-colors duration-150 sm:text-[64px] ${
                   active ? "text-[#6a95e8]" : "text-[#eef0f5]/15 hover:text-[#eef0f5]/45"
@@ -352,7 +382,7 @@ export default function HomePage() {
 
         <div className="mt-10 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p className="font-mono text-[12px] tabular-nums text-[#7a8296]">
+            <p className="font-mono text-[12px] tabular-nums text-[#767e91]">
               Day {currentDay.day} · {currentDay.date} · {FDP_INFO.time}
             </p>
             <h3 className="mt-2 text-[24px] font-medium text-[#eef0f5] sm:text-[28px]">
@@ -371,7 +401,7 @@ export default function HomePage() {
               {currentDay.topics.map((topic) => (
                 <div
                   key={topic}
-                  className="flex items-start gap-2.5 rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#11141c] p-3.5 text-[13px] text-[#a3a9b8]"
+                  className="flex items-start gap-2.5 rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#12151d] p-3.5 text-[13px] text-[#a3a9b8]"
                 >
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#6a95e8]" strokeWidth={1.5} />
                   <span>{topic}</span>
@@ -382,7 +412,7 @@ export default function HomePage() {
 
           <div className="lg:col-span-5">
             <div className="surface-card p-6">
-              <p className="text-[12px] text-[#7a8296]">Resource person</p>
+              <p className="text-[12px] text-[#767e91]">Resource person</p>
               <h4 className="mt-2 text-[20px] font-medium text-[#eef0f5]">
                 {currentDay.speaker.name}
               </h4>
@@ -395,14 +425,31 @@ export default function HomePage() {
               </p>
 
               <div className="mt-6 border-t border-[#eef0f5]/[0.08] pt-5">
-                <p className="text-[12px] text-[#7a8296]">120-minute session cadence</p>
+                <p className="text-[12px] text-[#767e91]">120-minute session cadence</p>
                 <div className="mt-3 space-y-2.5">
-                  {FDP_INFO.sessionFormat.map((s) => (
-                    <div key={s.label} className="flex items-center justify-between text-[13px]">
-                      <span className="text-[#a3a9b8]">{s.label}</span>
-                      <span className="font-mono tabular-nums text-[#eef0f5]">{s.minutes}m</span>
-                    </div>
-                  ))}
+                  {FDP_INFO.sessionFormat.map((s) => {
+                    const isDemo = s.minutes === 40;
+                    return (
+                      <div key={s.label} className="space-y-1">
+                        <div className="flex items-center justify-between text-[13px]">
+                          <span className={isDemo ? "font-medium text-[#eef0f5]" : "text-[#a3a9b8]"}>
+                            {s.label}
+                          </span>
+                          <span className="font-mono tabular-nums text-[#eef0f5]">
+                            {s.minutes}m
+                          </span>
+                        </div>
+                        <div className="h-1 w-full overflow-hidden rounded-full bg-[#1a1e29]">
+                          <div
+                            style={{ width: `${(s.minutes / 40) * 100}%` }}
+                            className={`h-full rounded-full ${
+                              isDemo ? "bg-[#e5884b]" : "bg-[#31384a]"
+                            }`}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -410,26 +457,28 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── ORGANISING COMMITTEE & HUB CALLOUT ── */}
+      {/* ── ORGANISING COMMITTEE ── */}
       <section className="mx-auto max-w-6xl px-6 py-12 sm:px-8">
         <div className="surface-card p-8 sm:p-10">
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="font-mono text-[12px] text-[#7a8296]">Participant workspace</p>
+              <p className="font-mono text-[12px] tabular-nums text-[#767e91]">
+                Deadline · 12 Dec 2026, 5:00 PM
+              </p>
               <h3 className="heading-display mt-2 text-[28px] text-[#eef0f5]">
-                One hub for the entire five-day programme
+                One workspace for all five evenings
               </h3>
               <p className="mt-4 text-[14px] leading-relaxed text-[#a3a9b8]">
                 Registered participants use the Faculty hub for Microsoft Teams links, coordinator
-                broadcasts, speaker Q&amp;A, daily attendance check-in, guided reflections and
-                QR-verifiable e-certificate downloads.
+                broadcasts, speaker Q&amp;A, daily 4-digit attendance check-in, guided reflections
+                and QR-verifiable e-certificate downloads.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button
                   onClick={() => setRegisterOpen(true)}
                   className="btn-primary h-10 px-5 text-[13px]"
                 >
-                  Register
+                  Register free
                 </button>
                 <Link
                   href="/poster"
@@ -441,16 +490,13 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-7">
-              <p className="font-mono text-[12px] text-[#7a8296]">
+              <p className="font-mono text-[12px] text-[#767e91]">
                 Organising committee · NCET Bengaluru
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {FDP_INFO.committee.map((m) => (
-                  <div
-                    key={m.role}
-                    className="nebula-tile px-4 py-3.5"
-                  >
-                    <p className="text-[12px] text-[#7a8296]">{m.role}</p>
+                  <div key={m.role} className="nebula-tile px-4 py-3.5">
+                    <p className="text-[12px] text-[#767e91]">{m.role}</p>
                     <p className="mt-0.5 text-[14px] font-medium text-[#eef0f5]">{m.name}</p>
                   </div>
                 ))}
@@ -460,28 +506,28 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── SALTMERE WORDMARK FOOTER OVER MIDNIGHT WAVES ── */}
-      <footer className="relative mt-16 overflow-hidden border-t border-[#eef0f5]/[0.08] pt-16">
+      {/* ── HORIZON MONOLITH FOOTER OVER MOONLIT OCEAN WAVES ── */}
+      <footer className="relative mt-16 overflow-hidden border-t border-[#eef0f5]/[0.08]">
         <div
-          className="pointer-events-none absolute inset-0 bg-cover bg-bottom bg-no-repeat opacity-65"
+          className="pointer-events-none absolute inset-0 bg-cover bg-bottom bg-no-repeat"
           style={{ backgroundImage: "url('/assets/footer-waves.jpg')" }}
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b0d14] via-[#0b0d14]/55 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b0d12] via-transparent to-transparent" />
 
-        <div className="relative mx-auto max-w-6xl px-6 pb-10 sm:px-8">
-          <div className="grid gap-10 pb-14 text-[13px] text-[#a3a9b8] md:grid-cols-4">
+        <div className="relative mx-auto max-w-6xl px-6 pb-8 pt-16 sm:px-8">
+          <div className="grid gap-10 pb-12 text-[13px] text-[#a3a9b8] md:grid-cols-4">
             <div className="md:col-span-2">
               <div className="flex items-center gap-2.5 text-[15px] font-medium text-[#eef0f5]">
                 <BrandLogo size={20} />
                 Department of CSE (AI &amp; ML), NCET
               </div>
               <p className="mt-2.5 max-w-sm leading-relaxed text-[#a3a9b8]">
-                Nagarjuna College of Engineering and Technology, Bengaluru. Five-day online
-                Faculty Development Programme, 14–18 December 2026.
+                Nagarjuna College of Engineering and Technology, Bengaluru (An Autonomous Institute
+                under VTU). Five-day online FDP, 14–18 December 2026.
               </p>
             </div>
             <div className="space-y-2.5">
-              <p className="font-mono text-[12px] text-[#7a8296]">Platform</p>
+              <p className="font-mono text-[12px] text-[#767e91]">Platform</p>
               <div className="flex flex-col gap-2">
                 <Link href="/hub" className="transition-colors hover:text-[#eef0f5]">
                   Faculty hub
@@ -495,25 +541,26 @@ export default function HomePage() {
               </div>
             </div>
             <div className="space-y-2">
-              <p className="font-mono text-[12px] text-[#7a8296]">Queries</p>
+              <p className="font-mono text-[12px] text-[#767e91]">Queries</p>
               <p className="text-[#eef0f5]">Prof. Shivalila</p>
               <p className="font-mono text-[12px] tabular-nums">9008445844</p>
               <p className="font-mono text-[12px]">shivalila@ncetmail.com</p>
             </div>
           </div>
 
-          <div className="select-none overflow-hidden text-center">
-            <p className="heading-display text-[15vw] text-[#eef0f5]/85 sm:text-[13vw] lg:text-[148px]">
+          {/* Monolith wordmark emerging from the misty sea horizon */}
+          <div className="select-none overflow-hidden pt-4 text-center">
+            <p className="horizon-wordmark heading-display text-[16vw] text-[#eef0f5] sm:text-[14vw] lg:text-[156px]">
               Beyond AI
             </p>
           </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#a3a9b8]/80">
+            <span>© 2026 NCET Department of CSE (AI &amp; ML)</span>
+            <span className="font-mono tabular-nums">14–18 Dec 2026 · 6:00–8:00 PM IST</span>
+          </div>
         </div>
       </footer>
-
-      {/* Zen-Nebula floating bottom-left statusbar pill (#statuspanel-label) */}
-      <div className="no-print nebula-status pointer-events-none fixed bottom-3 left-3 z-40 hidden px-3 py-1.5 font-mono text-[12px] tabular-nums text-[#a3a9b8] lg:block">
-        14–18 Dec 2026 · 6:00–8:00 PM IST · Online
-      </div>
 
       <RegisterModal open={registerOpen} onClose={() => setRegisterOpen(false)} />
     </div>

@@ -58,23 +58,23 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
   ];
 
   return (
-    <header className="no-print pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-3 sm:px-6">
-      {/* Zen-Nebula floating 13px smoked-glass toolbar */}
-      <div className="nebula-bar pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-5">
+    <header className="no-print pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-3.5 sm:px-6">
+      <div className="chrome-bar pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-5">
         <Link href="/" className="flex items-center gap-2.5 text-[#eef0f5]">
           <BrandLogo size={20} />
-          <span className="text-[14px] font-medium text-[#eef0f5]">Beyond Generative AI</span>
+          <span className="text-[15px] font-medium text-[#eef0f5]">Beyond Generative AI</span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-6 md:flex">
           {links.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                data-active={active ? "true" : "false"}
-                className="nebula-tab px-3 py-1.5 text-[13px] font-medium"
+                className={`text-[14px] transition-colors duration-150 ${
+                  active ? "font-medium text-[#eef0f5]" : "text-[#a3a9b8] hover:text-[#eef0f5]"
+                }`}
               >
                 {item.label}
               </Link>
@@ -82,13 +82,13 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           {!authChecked ? (
-            <div className="h-8 w-20" />
+            <div className="h-9 w-20" />
           ) : signedInUser ? (
             <button
               onClick={handleSignOut}
-              className="btn-secondary inline-flex h-8 items-center gap-2 px-3.5 text-[13px] font-medium"
+              className="btn-secondary inline-flex h-9 items-center gap-2 px-3.5 text-[13px] font-medium"
             >
               <LogOut className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
               Sign out
@@ -97,21 +97,18 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
             <>
               <Link
                 href="/hub"
-                className="hidden text-[13px] text-[#a3a9b8] transition-colors duration-150 hover:text-[#eef0f5] sm:inline-block"
+                className="hidden text-[14px] text-[#a3a9b8] transition-colors duration-150 hover:text-[#eef0f5] sm:inline-block"
               >
                 Sign in
               </Link>
               {onOpenRegister ? (
-                <button
-                  onClick={onOpenRegister}
-                  className="btn-primary h-8 px-3.5 text-[13px]"
-                >
+                <button onClick={onOpenRegister} className="btn-primary h-9 px-4 text-[13px]">
                   Register
                 </button>
               ) : (
                 <Link
                   href="/?register=1"
-                  className="btn-primary inline-flex h-8 items-center px-3.5 text-[13px]"
+                  className="btn-primary inline-flex h-9 items-center px-4 text-[13px]"
                 >
                   Register
                 </Link>
