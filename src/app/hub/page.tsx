@@ -6,19 +6,13 @@ import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Video,
-  CheckCircle2,
-  Megaphone,
-  MessageSquare,
-  FileText,
-  Award,
+  Check,
   ThumbsUp,
   Send,
   ExternalLink,
   Printer,
   LogOut,
   Lock,
-  Sparkles,
-  BookOpen,
   Star,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -34,7 +28,6 @@ import {
   submitAssignment,
   listSubmissions,
   submitFeedback,
-  isFirebaseConfigured,
   type Participant,
   type LiveConfig,
   type Announcement,
@@ -221,161 +214,150 @@ export default function FacultyHubPage() {
   const verifyUrl =
     typeof window !== "undefined" && participant
       ? `${window.location.origin}/verify/${participant.certId}`
-      : `https://beyond-genai-ncet.vercel.app/verify/${participant?.certId ?? "NCET"}`;
+      : `https://horizon.veltrex.co.in/verify/${participant?.certId ?? "NCET"}`;
 
   return (
-    <div className="min-h-screen bg-transparent text-[#f2f5fa]">
+    <div className="min-h-screen bg-[#0b0d14] text-[#eef0f5]">
       <Navbar />
 
       {loadingUser ? (
-        <div className="py-36 text-center font-mono text-xs text-[#8d9ab0]">
-          Loading Faculty Hub...
+        <div className="py-36 text-center font-mono text-[13px] text-[#7a8296]">
+          Loading Faculty hub
         </div>
       ) : !participant ? (
-        /* ── CALM SIGN-IN GATE ── */
-        <main className="relative flex min-h-screen items-center justify-center px-6 pt-16">
-          <div
-            className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-30"
-            style={{ backgroundImage: "url('/assets/hero-backdrop.jpg')" }}
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060910]/60 via-[#060910]/85 to-[#060910]" />
-
-          <div className="bento-card relative w-full max-w-md rounded-3xl p-8 sm:p-10">
+        /* ── SIGN-IN GATE ── */
+        <main className="flex min-h-screen items-center justify-center px-6 pt-16">
+          <div className="surface-card w-full max-w-md p-8">
             <div className="flex items-center gap-3">
-              <BrandLogo size={38} />
+              <BrandLogo size={24} className="text-[#eef0f5]" />
               <div>
-                <p className="font-mono text-[10px] tracking-wider text-[#a6c1ee]">
-                  FACULTY HUB · {isFirebaseConfigured ? "SECURE SIGN IN" : "AWAITING KEYS"}
-                </p>
-                <h1 className="heading-saltmere text-2xl text-white">
-                  Sign in to the <span className="font-editorial italic text-[#c8daf7]">Hub</span>
-                </h1>
+                <p className="font-mono text-[12px] text-[#7a8296]">Beyond Generative AI</p>
+                <h1 className="text-[24px] font-medium text-[#eef0f5]">Faculty hub</h1>
               </div>
             </div>
 
-            <p className="mt-4 text-xs font-light leading-relaxed text-[#8d9ab0]">
+            <p className="mt-4 text-[14px] leading-relaxed text-[#a3a9b8]">
               Sign in with your registered email and password to join Microsoft Teams, mark daily
-              attendance, ask speaker questions, and download your E-Certificate.
+              attendance, ask speaker questions and download your e-certificate.
             </p>
-            <form onSubmit={handlePasswordLogin} className="mt-6 space-y-3.5">
-              <input
-                type="email"
-                required
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="your.email@institution.edu"
-                className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 text-sm text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
-              />
-              <input
-                type="password"
-                required
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                placeholder="Password"
-                className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 text-sm text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
-              />
-              {loginError && <p className="text-xs text-rose-300">{loginError}</p>}
+
+            <form onSubmit={handlePasswordLogin} className="mt-6 space-y-4">
+              <div>
+                <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">Email address</label>
+                <input
+                  type="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="name@institution.edu"
+                  className="field-input h-11 px-3.5 text-[14px]"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">Password</label>
+                <input
+                  type="password"
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Password"
+                  className="field-input h-11 px-3.5 text-[14px]"
+                />
+              </div>
+              {loginError && <p className="text-[13px] text-[#e5484d]">{loginError}</p>}
               <button
                 type="submit"
                 disabled={authBusy}
-                className="btn-cerulean w-full rounded-full py-3 text-sm font-medium disabled:opacity-60"
+                className="btn-primary h-11 w-full text-[14px]"
               >
-                {authBusy ? "Signing In..." : "Sign In to Hub"}
+                {authBusy ? "Signing in" : "Sign in"}
               </button>
             </form>
 
-            <div className="mt-6 flex items-center justify-between border-t border-[#bcd1f5]/[0.08] pt-5 text-xs">
-              <span className="text-[#6e7c94]">New participant?</span>
-              <Link
-                href="/?register=1"
-                className="font-mono text-[11px] text-[#a6c1ee] underline-offset-4 hover:underline"
-              >
-                Register for FDP →
+            <div className="mt-6 flex items-center justify-between border-t border-[#eef0f5]/[0.08] pt-4 text-[13px]">
+              <span className="text-[#7a8296]">New participant?</span>
+              <Link href="/?register=1" className="font-medium text-[#eef0f5] hover:underline">
+                Register for FDP
               </Link>
             </div>
           </div>
         </main>
       ) : (
-        /* ── SPACIOUS SCROLLABLE FACULTY HUB ── */
+        /* ── FACULTY HUB ── */
         <>
-          {/* Atmospheric Quiet Header */}
-          <section className="no-print relative overflow-hidden border-b border-[#bcd1f5]/[0.08] pb-14 pt-28">
-            <div
-              className="pointer-events-none absolute inset-0 bg-cover bg-top opacity-40"
-              style={{ backgroundImage: "url('/assets/hero-backdrop.jpg')" }}
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060910]/45 via-[#060910]/75 to-[#060910]" />
-
-            <div className="relative mx-auto max-w-4xl px-6 sm:px-10">
+          <section className="no-print border-b border-[#eef0f5]/[0.08] pb-12 pt-28">
+            <div className="mx-auto max-w-4xl px-6 sm:px-8">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#bcd1f5]/15 bg-[#060910]/50 px-3 py-1 font-mono text-[11px] text-[#a6c1ee]">
+                <div className="flex items-center gap-2 font-mono text-[12px] text-[#a3a9b8]">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      config?.sessionLive ? "animate-pulse bg-[#8cb5ff]" : "bg-[#6e7c94]"
+                      config?.sessionLive ? "bg-[#4cc38a]" : "bg-[#7a8296]"
                     }`}
                   />
-                  {config?.sessionLive
-                    ? `LIVE NOW · DAY 0${config.activeDay}`
-                    : `ACTIVE DAY 0${config?.activeDay ?? 1} · ${FDP_INFO.time}`}
-                </span>
+                  <span>
+                    {config?.sessionLive
+                      ? `Session live · Day ${config.activeDay}`
+                      : `Day ${config?.activeDay ?? 1} · ${FDP_INFO.time}`}
+                  </span>
+                </div>
 
                 <button
                   onClick={handleSignOut}
-                  className="inline-flex items-center gap-1.5 text-xs text-[#8d9ab0] transition hover:text-white"
+                  className="inline-flex items-center gap-2 text-[13px] text-[#a3a9b8] transition-colors hover:text-[#eef0f5]"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
+                  <LogOut className="h-4 w-4" strokeWidth={1.5} />
                   Sign out
                 </button>
               </div>
 
-              <h1 className="heading-saltmere mt-6 text-3xl text-white sm:text-5xl">
-                Good evening,{" "}
-                <span className="font-editorial italic text-[#c8daf7]">{participant.name}</span>
+              <h1 className="heading-display mt-5 text-[32px] text-[#eef0f5] sm:text-[40px]">
+                Faculty hub
               </h1>
-              <p className="mt-2.5 text-sm font-light text-[#8d9ab0]">
-                {participant.designation} · {participant.department} · {participant.institution}
+              <p className="mt-2 text-[14px] text-[#a3a9b8]">
+                {participant.certificateName || participant.name} · {participant.designation} ·{" "}
+                {participant.department} · {participant.institution}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
                   href={config?.teamsUrl || "#"}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-cerulean inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs font-medium"
+                  className="btn-primary inline-flex h-11 items-center gap-2 px-5 text-[14px]"
                 >
-                  <Video className="h-3.5 w-3.5" />
-                  Join Microsoft Teams Session
+                  <Video className="h-4 w-4" strokeWidth={1.5} />
+                  Join Microsoft Teams
                 </a>
                 <a
                   href="#attendance"
-                  className="rounded-full border border-[#bcd1f5]/15 bg-[#bcd1f5]/[0.03] px-5 py-3 text-xs text-[#c7d3e6] transition hover:border-[#bcd1f5]/30 hover:text-white"
+                  className="btn-secondary inline-flex h-11 items-center px-5 font-mono text-[13px] tabular-nums"
                 >
-                  Attendance: {attendancePct}% ({participant.attendedDays.length}/5)
+                  Attendance {attendancePct}% ({participant.attendedDays.length}/5)
                 </a>
               </div>
             </div>
           </section>
 
-          {/* Floating Glass Capsule Jump Bar (no nested filters inside) */}
-          <div className="no-print sticky top-20 z-40 px-4 py-3 sm:px-6">
-            <div className="glass glass-pill glass-smoke mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-5 py-2.5">
-              <div className="flex flex-wrap items-center gap-4 text-xs text-[#aebcd3]">
-                <a href="#attendance" className="hover:text-white">
+          {/* Quiet Sticky Section Bar */}
+          <div className="no-print sticky top-16 z-40 border-b border-[#eef0f5]/[0.08] bg-[#0b0d14]/92 backdrop-blur-md">
+            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-6 py-3 sm:px-8">
+              <div className="flex flex-wrap items-center gap-5 text-[13px] text-[#a3a9b8]">
+                <a href="#attendance" className="transition-colors hover:text-[#eef0f5]">
                   Attendance
                 </a>
-                <a href="#broadcasts" className="hover:text-white">
+                <a href="#broadcasts" className="transition-colors hover:text-[#eef0f5]">
                   Broadcasts
                 </a>
-                <a href="#lounge" className="hover:text-white">
-                  Q&amp;A Lounge
+                <a href="#lounge" className="transition-colors hover:text-[#eef0f5]">
+                  Q&amp;A lounge
                 </a>
-                <a href="#task" className="hover:text-white">
-                  Guided Task
+                <a href="#task" className="transition-colors hover:text-[#eef0f5]">
+                  Guided task
                 </a>
-                <a href="#resources" className="hover:text-white">
+                <a href="#resources" className="transition-colors hover:text-[#eef0f5]">
                   Resources
                 </a>
-                <a href="#certificate" className="hover:text-white">
+                <a href="#certificate" className="transition-colors hover:text-[#eef0f5]">
                   Certificate
                 </a>
               </div>
@@ -385,38 +367,35 @@ export default function FacultyHubPage() {
                   <button
                     key={d.day}
                     onClick={() => setSelectedDay(d.day)}
-                    className={`rounded-full px-2.5 py-1 font-mono text-[11px] transition ${
+                    className={`rounded-[6px] px-2.5 py-1 font-mono text-[12px] tabular-nums transition-colors ${
                       selectedDay === d.day
-                        ? "glass-plate text-white"
-                        : "text-[#8d9ab0] hover:text-white"
+                        ? "bg-[#1a1e28] text-[#eef0f5]"
+                        : "text-[#7a8296] hover:text-[#eef0f5]"
                     }`}
                   >
-                    D0{d.day}
+                    Day {d.day}
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Spacious Single-Column Editorial Scroll */}
-          <main className="mx-auto max-w-4xl space-y-24 px-6 py-16 sm:px-10">
-            {/* ── 01. ATTENDANCE & PROGRESS ── */}
+          <main className="mx-auto max-w-4xl space-y-20 px-6 py-16 sm:px-8">
+            {/* 01 Attendance */}
             <section id="attendance" className="no-print scroll-mt-36">
-              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#8cb2f0]">
-                01 · Daily Attendance
-              </p>
-              <h2 className="heading-saltmere mt-2 text-2xl text-white sm:text-3xl">
-                80% Attendance Ledger
+              <p className="font-mono text-[12px] text-[#7a8296]">01 · Daily attendance</p>
+              <h2 className="heading-display mt-2 text-[28px] text-[#eef0f5]">
+                80% attendance ledger
               </h2>
-              <p className="mt-2 max-w-xl text-sm font-light text-[#8d9ab0]">
-                Enter the 4-digit code announced during today&apos;s Teams session. Completing at
-                least 4 of 5 days unlocks your verified NCET E-Certificate.
+              <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-[#a3a9b8]">
+                Enter the 4-digit code announced during today&apos;s Teams session along with a
+                one-sentence takeaway. Attending 4 of 5 days unlocks your certificate.
               </p>
 
-              <div className="bento-card mt-7 rounded-2xl p-7 sm:p-9">
+              <div className="surface-card mt-6 p-6 sm:p-8">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-sm text-[#c7d3e6]">Programme Progress</span>
-                  <span className="font-mono text-lg text-[#a6c1ee]">
+                  <span className="text-[14px] text-[#a3a9b8]">Programme progress</span>
+                  <span className="font-mono text-[16px] font-medium tabular-nums text-[#eef0f5]">
                     {attendancePct}% · {participant.attendedDays.length} of 5 days
                   </span>
                 </div>
@@ -427,52 +406,50 @@ export default function FacultyHubPage() {
                     return (
                       <div key={d.day} className="space-y-2">
                         <div
-                          className={`h-1.5 rounded-full transition ${
-                            done ? "bg-[#8cb2f0]" : "bg-[#bcd1f5]/12"
+                          className={`h-1.5 rounded-[4px] ${
+                            done ? "bg-[#6a95e8]" : "bg-[#1a1e28]"
                           }`}
                         />
-                        <div className="flex items-center justify-between font-mono text-[10px]">
-                          <span className={done ? "text-[#edf1f7]" : "text-[#6e7c94]"}>
-                            DAY 0{d.day}
+                        <div className="flex items-center justify-between font-mono text-[12px] tabular-nums">
+                          <span className={done ? "text-[#eef0f5]" : "text-[#7a8296]"}>
+                            Day {d.day}
                           </span>
-                          {done && <CheckCircle2 className="h-3 w-3 text-[#8cb2f0]" />}
+                          {done && <Check className="h-3.5 w-3.5 text-[#6a95e8]" strokeWidth={1.5} />}
                         </div>
                       </div>
                     );
                   })}
                 </div>
 
-                <form onSubmit={handleMarkAttendance} className="mt-8 space-y-3">
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <input
-                      type="text"
-                      required
-                      value={codeInput}
-                      onChange={(e) => setCodeInput(e.target.value)}
-                      placeholder={`Day 0${config?.activeDay ?? 1} live code`}
-                      className="sm:w-44 rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 font-mono text-xs text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
-                    />
-                    <input
-                      type="text"
-                      required
-                      value={takeawayInput}
-                      onChange={(e) => setTakeawayInput(e.target.value)}
-                      placeholder="1-sentence key takeaway from today's session (proof of attendance)"
-                      className="flex-1 rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 text-xs text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
-                    />
-                    <button
-                      type="submit"
-                      className="btn-cerulean shrink-0 rounded-xl px-5 py-3 text-xs font-medium"
-                    >
-                      Verify Attendance
-                    </button>
-                  </div>
+                <form onSubmit={handleMarkAttendance} className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <input
+                    type="text"
+                    required
+                    value={codeInput}
+                    onChange={(e) => setCodeInput(e.target.value)}
+                    placeholder={`Day ${config?.activeDay ?? 1} code`}
+                    className="field-input h-11 px-3.5 font-mono text-[13px] sm:w-40"
+                  />
+                  <input
+                    type="text"
+                    required
+                    value={takeawayInput}
+                    onChange={(e) => setTakeawayInput(e.target.value)}
+                    placeholder="One-sentence takeaway from today's session"
+                    className="field-input h-11 flex-1 px-3.5 text-[14px]"
+                  />
+                  <button
+                    type="submit"
+                    className="btn-primary h-11 shrink-0 px-5 text-[13px]"
+                  >
+                    Verify attendance
+                  </button>
                 </form>
 
                 {attStatus && (
                   <p
-                    className={`mt-3 text-xs ${
-                      attStatus.ok ? "text-[#a6c1ee]" : "text-rose-300"
+                    className={`mt-3 text-[13px] ${
+                      attStatus.ok ? "text-[#4cc38a]" : "text-[#e5484d]"
                     }`}
                   >
                     {attStatus.msg}
@@ -481,74 +458,66 @@ export default function FacultyHubPage() {
               </div>
             </section>
 
-            {/* ── 02. COORDINATOR BROADCASTS ── */}
+            {/* 02 Broadcasts */}
             <section id="broadcasts" className="no-print scroll-mt-36">
-              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#8cb2f0]">
-                <Megaphone className="h-3.5 w-3.5" />
-                02 · Official Broadcasts
-              </div>
-              <h2 className="heading-saltmere mt-2 text-2xl text-white sm:text-3xl">
-                Coordinator Updates
+              <p className="font-mono text-[12px] text-[#7a8296]">02 · Broadcasts</p>
+              <h2 className="heading-display mt-2 text-[28px] text-[#eef0f5]">
+                Coordinator updates
               </h2>
 
-              <div className="mt-7 space-y-4">
+              <div className="mt-6 space-y-4">
                 {announcements.length === 0 ? (
-                  <div className="bento-card rounded-2xl p-6 text-xs font-light text-[#6e7c94]">
-                    No broadcasts posted yet. Coordinator updates will appear here in real time.
+                  <div className="surface-card p-6 text-[14px] text-[#7a8296]">
+                    No broadcasts posted yet. Coordinator notices will appear here live.
                   </div>
                 ) : (
                   announcements.map((a) => (
-                    <div key={a.id} className="bento-card rounded-2xl p-6 sm:p-7">
-                      <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-[#6e7c94]">
-                        <span className="text-[#8cb2f0]">
-                          {a.pinned ? "PINNED · " : ""}DAY 0{a.day}
-                        </span>
+                    <div key={a.id} className="surface-card p-6">
+                      <div className="flex items-center justify-between font-mono text-[12px] tabular-nums text-[#7a8296]">
+                        <span className="text-[#6a95e8]">Day {a.day}</span>
                         <span>{new Date(a.createdAt).toLocaleDateString()}</span>
                       </div>
-                      <h3 className="mt-2 text-base font-medium text-white">{a.title}</h3>
-                      <p className="mt-2 text-sm font-light leading-relaxed text-[#9ca9bf]">
-                        {a.body}
-                      </p>
-                      <p className="mt-4 font-mono text-[11px] text-[#6e7c94]">{a.author}</p>
+                      <h3 className="mt-2 text-[16px] font-medium text-[#eef0f5]">{a.title}</h3>
+                      <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">{a.body}</p>
+                      <p className="mt-4 text-[12px] text-[#7a8296]">{a.author}</p>
                     </div>
                   ))
                 )}
               </div>
             </section>
 
-            {/* ── 03. LIVE LOUNGE & SPEAKER Q&A ── */}
+            {/* 03 Live Lounge & Speaker Q&A */}
             <section id="lounge" className="no-print scroll-mt-36">
-              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#8cb2f0]">
-                <MessageSquare className="h-3.5 w-3.5" />
-                03 · Day 0{selectedDay} Session Lounge
-              </div>
+              <p className="font-mono text-[12px] text-[#7a8296]">
+                03 · Day {selectedDay} session lounge
+              </p>
               <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h2 className="heading-saltmere text-2xl text-white sm:text-3xl">
-                    Live Q&amp;A &amp; Discussion
+                  <h2 className="heading-display text-[28px] text-[#eef0f5]">
+                    Live Q&amp;A and discussion
                   </h2>
-                  <p className="mt-1.5 text-sm font-light text-[#8d9ab0]">
+                  <p className="mt-1 text-[14px] text-[#a3a9b8]">
                     {activeDayData.speaker.name} · {activeDayData.theme}
                   </p>
                 </div>
 
-                <div className="flex rounded-full border border-[#bcd1f5]/12 p-1 text-xs">
+                <div className="flex rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#11141c] p-1 text-[13px]">
                   <button
                     onClick={() => setMsgType("question")}
-                    className={`rounded-full px-3.5 py-1 transition ${
+                    className={`rounded-[8px] px-3 py-1.5 transition-colors ${
                       msgType === "question"
-                        ? "bg-[#a6c1ee]/18 text-white"
-                        : "text-[#8d9ab0]"
+                        ? "bg-[#1a1e28] font-medium text-[#eef0f5]"
+                        : "text-[#7a8296]"
                     }`}
                   >
                     Speaker Q&amp;A
                   </button>
                   <button
                     onClick={() => setMsgType("chat")}
-                    className={`rounded-full px-3.5 py-1 transition ${
+                    className={`rounded-[8px] px-3 py-1.5 transition-colors ${
                       msgType === "chat"
-                        ? "bg-[#a6c1ee]/18 text-white"
-                        : "text-[#8d9ab0]"
+                        ? "bg-[#1a1e28] font-medium text-[#eef0f5]"
+                        : "text-[#7a8296]"
                     }`}
                   >
                     Discussion
@@ -556,7 +525,7 @@ export default function FacultyHubPage() {
                 </div>
               </div>
 
-              <div className="bento-card mt-7 rounded-2xl p-6 sm:p-8">
+              <div className="surface-card mt-6 p-6 sm:p-8">
                 <form onSubmit={handlePostMessage} className="flex flex-col gap-3 sm:flex-row">
                   <input
                     type="text"
@@ -564,24 +533,24 @@ export default function FacultyHubPage() {
                     onChange={(e) => setMsgText(e.target.value)}
                     placeholder={
                       msgType === "question"
-                        ? "Submit a question for the 15-minute Q&A..."
-                        : "Share a reflection or comment with fellow faculty..."
+                        ? "Question for the speaker"
+                        : "Discussion note"
                     }
-                    className="flex-1 rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 text-sm text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
+                    className="field-input h-11 flex-1 px-3.5 text-[14px]"
                   />
                   <button
                     type="submit"
-                    className="btn-cerulean inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-medium"
+                    className="btn-primary inline-flex h-11 items-center justify-center gap-2 px-5 text-[13px]"
                   >
-                    <Send className="h-3.5 w-3.5" />
+                    <Send className="h-4 w-4" strokeWidth={1.5} />
                     Post
                   </button>
                 </form>
 
-                <div className="mt-7 divide-y divide-[#bcd1f5]/[0.07]">
+                <div className="mt-6 divide-y divide-[#eef0f5]/[0.08]">
                   {messages.length === 0 ? (
-                    <p className="py-6 text-center text-xs font-light text-[#6e7c94]">
-                      No questions or discussion notes yet. Be the first to post above.
+                    <p className="py-6 text-center text-[14px] text-[#7a8296]">
+                      No questions or notes yet.
                     </p>
                   ) : (
                     messages.map((m) => (
@@ -591,21 +560,21 @@ export default function FacultyHubPage() {
                       >
                         <div>
                           <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="rounded-md border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.05] px-2 py-0.5 font-mono text-[10px] uppercase text-[#a6c1ee]">
+                            <span className="rounded-[6px] border border-[#eef0f5]/[0.08] bg-[#1a1e28] px-2 py-0.5 font-mono text-[11px] text-[#a3a9b8]">
                               {m.type === "question" ? "Q&A" : "Note"}
                             </span>
-                            <span className="text-xs font-medium text-[#edf1f7]">{m.authorName}</span>
-                            <span className="text-[11px] text-[#6e7c94]">{m.authorDept}</span>
+                            <span className="text-[13px] font-medium text-[#eef0f5]">
+                              {m.authorName}
+                            </span>
+                            <span className="text-[12px] text-[#7a8296]">{m.authorDept}</span>
                           </div>
-                          <p className="mt-2 text-sm font-light leading-relaxed text-[#c7d3e6]">
-                            {m.text}
-                          </p>
+                          <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">{m.text}</p>
                         </div>
                         <button
                           onClick={() => upvoteMessage(m.id)}
-                          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#bcd1f5]/12 px-2.5 py-1.5 font-mono text-[11px] text-[#9ca9bf] transition hover:border-[#a6c1ee]/40 hover:text-white"
+                          className="btn-secondary flex h-8 shrink-0 items-center gap-1.5 px-2.5 font-mono text-[12px] tabular-nums"
                         >
-                          <ThumbsUp className="h-3 w-3" />
+                          <ThumbsUp className="h-3.5 w-3.5 text-[#a3a9b8]" strokeWidth={1.5} />
                           {m.upvotes}
                         </button>
                       </div>
@@ -615,80 +584,76 @@ export default function FacultyHubPage() {
               </div>
             </section>
 
-            {/* ── 04. GUIDED ACTIVITY & SUBMISSIONS ── */}
+            {/* 04 Guided Task */}
             <section id="task" className="no-print scroll-mt-36">
-              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#8cb2f0]">
-                <FileText className="h-3.5 w-3.5" />
-                04 · Day 0{selectedDay} Guided Activity
-              </div>
-              <h2 className="heading-saltmere mt-2 text-2xl text-white sm:text-3xl">
-                Practical Reflection &amp; Submission
+              <p className="font-mono text-[12px] text-[#7a8296]">
+                04 · Day {selectedDay} guided activity
+              </p>
+              <h2 className="heading-display mt-2 text-[28px] text-[#eef0f5]">
+                Practical reflection and submission
               </h2>
 
-              <div className="bento-card mt-7 rounded-2xl p-7 sm:p-9">
-                <p className="rounded-xl border border-[#bcd1f5]/[0.08] bg-[#bcd1f5]/[0.02] p-5 text-sm font-light leading-relaxed text-[#c7d3e6]">
+              <div className="surface-card mt-6 p-6 sm:p-8">
+                <p className="rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#1a1e28] p-4 text-[14px] leading-relaxed text-[#eef0f5]">
                   {activeDayData.assignmentPrompt}
                 </p>
 
-                <form onSubmit={handleSubmitTask} className="mt-6 space-y-5">
+                <form onSubmit={handleSubmitTask} className="mt-6 space-y-4">
                   <div>
-                    <label className="mb-2 block text-xs text-[#9ca9bf]">
-                      Your Response / Workflow Outline
+                    <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">
+                      Response or workflow outline
                     </label>
                     <textarea
                       rows={5}
                       required
                       value={taskText}
                       onChange={(e) => setTaskText(e.target.value)}
-                      placeholder="Write your reflection, RAG design, agent workflow, or Responsible AI checklist..."
-                      className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] p-4 text-sm font-light text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
+                      placeholder="Write your reflection, RAG design, agent workflow or checklist"
+                      className="field-input p-3.5 text-[14px]"
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-xs text-[#9ca9bf]">
-                      Optional Supporting Link (Google Drive, Colab, GitHub, or PDF URL)
+                    <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">
+                      Supporting link (optional)
                     </label>
                     <input
                       type="url"
                       value={taskLink}
                       onChange={(e) => setTaskLink(e.target.value)}
                       placeholder="https://colab.research.google.com/..."
-                      className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 text-sm text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
+                      className="field-input h-11 px-3.5 text-[14px]"
                     />
                   </div>
                   <div className="flex items-center gap-4">
-                    <button
-                      type="submit"
-                      className="btn-cerulean rounded-full px-6 py-2.5 text-xs font-medium"
-                    >
-                      Submit Day 0{selectedDay} Reflection
+                    <button type="submit" className="btn-primary h-10 px-5 text-[13px]">
+                      Submit Day {selectedDay} task
                     </button>
                     {taskSaved && (
-                      <span className="text-xs text-[#a6c1ee]">Recorded for coordinator review.</span>
+                      <span className="text-[13px] text-[#4cc38a]">Saved for review</span>
                     )}
                   </div>
                 </form>
 
                 {mySubmissions.length > 0 && (
-                  <div className="mt-8 border-t border-[#bcd1f5]/[0.08] pt-6">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#6e7c94]">
-                      Your Past Submissions ({mySubmissions.length})
+                  <div className="mt-8 border-t border-[#eef0f5]/[0.08] pt-6">
+                    <p className="font-mono text-[12px] text-[#7a8296]">
+                      Your submissions ({mySubmissions.length})
                     </p>
                     <div className="mt-4 space-y-3">
                       {mySubmissions.map((s) => (
                         <div
                           key={s.id}
-                          className="rounded-xl border border-[#bcd1f5]/[0.08] bg-[#bcd1f5]/[0.02] p-4"
+                          className="rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#1a1e28] p-4"
                         >
-                          <div className="flex items-center justify-between font-mono text-[10px]">
-                            <span className="text-[#8cb2f0]">DAY 0{s.day}</span>
-                            <span className="text-[#9ca9bf]">{s.status.toUpperCase()}</span>
+                          <div className="flex items-center justify-between font-mono text-[12px]">
+                            <span className="text-[#6a95e8]">Day {s.day}</span>
+                            <span className="text-[#7a8296]">{s.status}</span>
                           </div>
-                          <p className="mt-2 text-xs font-light leading-relaxed text-[#c7d3e6]">
+                          <p className="mt-2 text-[13px] leading-relaxed text-[#a3a9b8]">
                             {s.responseText}
                           </p>
                           {s.reviewerNote && (
-                            <p className="mt-2 text-[11px] text-[#a6c1ee]">
+                            <p className="mt-2 text-[12px] text-[#4cc38a]">
                               Note: {s.reviewerNote}
                             </p>
                           )}
@@ -700,20 +665,17 @@ export default function FacultyHubPage() {
               </div>
             </section>
 
-            {/* ── 05. READING VAULT & FEEDBACK ── */}
+            {/* 05 Resources & Feedback */}
             <section id="resources" className="no-print scroll-mt-36">
-              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#8cb2f0]">
-                <BookOpen className="h-3.5 w-3.5" />
-                05 · Study Vault &amp; Feedback
-              </div>
-              <h2 className="heading-saltmere mt-2 text-2xl text-white sm:text-3xl">
-                Curated Resources &amp; Session Evaluation
+              <p className="font-mono text-[12px] text-[#7a8296]">05 · Study vault and feedback</p>
+              <h2 className="heading-display mt-2 text-[28px] text-[#eef0f5]">
+                References and session evaluation
               </h2>
 
-              <div className="mt-7 grid gap-8 md:grid-cols-2">
-                <div className="bento-card rounded-2xl p-7">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#6e7c94]">
-                    Day 0{selectedDay} References
+              <div className="mt-6 grid gap-6 md:grid-cols-2">
+                <div className="surface-card p-6">
+                  <p className="font-mono text-[12px] text-[#7a8296]">
+                    Day {selectedDay} references
                   </p>
                   <div className="mt-4 space-y-3">
                     {activeDayData.resources.map((r) => (
@@ -722,22 +684,20 @@ export default function FacultyHubPage() {
                         href={r.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex items-center justify-between rounded-xl border border-[#bcd1f5]/[0.08] bg-[#bcd1f5]/[0.02] p-4 transition hover:border-[#a6c1ee]/35"
+                        className="flex items-center justify-between rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#1a1e28] p-4 transition-colors hover:border-[#eef0f5]/[0.16]"
                       >
                         <div>
-                          <p className="text-xs font-medium text-[#edf1f7]">{r.title}</p>
-                          <p className="mt-0.5 font-mono text-[10px] text-[#6e7c94]">{r.type}</p>
+                          <p className="text-[14px] font-medium text-[#eef0f5]">{r.title}</p>
+                          <p className="mt-0.5 font-mono text-[12px] text-[#7a8296]">{r.type}</p>
                         </div>
-                        <ExternalLink className="h-3.5 w-3.5 text-[#8d9ab0]" />
+                        <ExternalLink className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
                       </a>
                     ))}
                   </div>
                 </div>
 
-                <div className="bento-card rounded-2xl p-7">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#6e7c94]">
-                    Session Feedback
-                  </p>
+                <div className="surface-card p-6">
+                  <p className="font-mono text-[12px] text-[#7a8296]">Session feedback</p>
                   <form
                     onSubmit={(e) => handleSubmitFeedback(e, false)}
                     className="mt-4 space-y-4"
@@ -748,130 +708,124 @@ export default function FacultyHubPage() {
                           type="button"
                           key={n}
                           onClick={() => setFbRating(n)}
-                          className={`rounded-lg border p-2 transition ${
+                          className={`rounded-[8px] border p-2 transition-colors ${
                             n <= fbRating
-                              ? "border-[#8cb2f0]/50 bg-[#8cb2f0]/15 text-[#c8daf7]"
-                              : "border-[#bcd1f5]/10 text-[#6e7c94]"
+                              ? "border-[#6a95e8] bg-[#1a1e28] text-[#eef0f5]"
+                              : "border-[#eef0f5]/[0.08] text-[#7a8296]"
                           }`}
                         >
-                          <Star className="h-3.5 w-3.5 fill-current" />
+                          <Star className="h-4 w-4 fill-current" strokeWidth={1.5} />
                         </button>
                       ))}
-                      <span className="ml-2 font-mono text-xs text-[#8d9ab0]">{fbRating}/5</span>
+                      <span className="ml-2 font-mono text-[13px] tabular-nums text-[#a3a9b8]">
+                        {fbRating}/5
+                      </span>
                     </div>
                     <textarea
                       rows={3}
                       required
                       value={fbTakeaway}
                       onChange={(e) => setFbTakeaway(e.target.value)}
-                      placeholder="One takeaway or suggestion..."
-                      className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] p-3.5 text-xs text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
+                      placeholder="Takeaway or suggestion"
+                      className="field-input p-3.5 text-[14px]"
                     />
                     <div className="flex flex-wrap gap-2.5">
-                      <button
-                        type="submit"
-                        className="btn-cerulean rounded-full px-4 py-2 text-xs font-medium"
-                      >
-                        Save Day 0{selectedDay} Feedback
+                      <button type="submit" className="btn-primary h-10 px-4 text-[13px]">
+                        Save Day {selectedDay} feedback
                       </button>
                       <button
                         type="button"
                         onClick={(e) => handleSubmitFeedback(e, true)}
-                        className="rounded-full border border-[#bcd1f5]/15 px-4 py-2 text-xs text-[#c7d3e6] hover:border-[#bcd1f5]/35"
+                        className="btn-secondary h-10 px-4 text-[13px] font-medium"
                       >
-                        Post-FDP Survey
+                        Post-FDP survey
                       </button>
                     </div>
-                    {fbSaved && <p className="text-xs text-[#a6c1ee]">Thank you — saved.</p>}
+                    {fbSaved && <p className="text-[13px] text-[#4cc38a]">Feedback saved</p>}
                   </form>
                 </div>
               </div>
             </section>
 
-            {/* ── 06. E-CERTIFICATE ── */}
+            {/* 06 Certificate */}
             <section id="certificate" className="scroll-mt-36 pb-10">
-              <div className="no-print flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#8cb2f0]">
-                <Award className="h-3.5 w-3.5" />
-                06 · Verified Credential
-              </div>
-              <h2 className="no-print heading-saltmere mt-2 text-2xl text-white sm:text-3xl">
-                NCET E-Certificate
+              <p className="no-print font-mono text-[12px] text-[#7a8296]">
+                06 · Verified credential
+              </p>
+              <h2 className="no-print heading-display mt-2 text-[28px] text-[#eef0f5]">
+                NCET e-certificate
               </h2>
 
               {!eligibleForCert && (
-                <div className="no-print mt-5 flex items-center gap-3 rounded-2xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] p-4 text-xs font-light text-[#b8c6de]">
-                  <Lock className="h-4 w-4 shrink-0 text-[#8cb2f0]" />
-                  <span>
-                    Unlocks automatically at <strong className="font-medium text-white">80% attendance (4/5 days)</strong>.
-                    Current status: {participant.attendedDays.length}/5 days.
+                <div className="no-print mt-5 flex items-center gap-3 rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#11141c] p-4 text-[13px] text-[#a3a9b8]">
+                  <Lock className="h-4 w-4 shrink-0 text-[#7a8296]" strokeWidth={1.5} />
+                  <span className="tabular-nums">
+                    Unlocks at 80% attendance (4 of 5 days). Current status:{" "}
+                    {participant.attendedDays.length}/5 days.
                   </span>
                 </div>
               )}
 
-              <div className="relative mt-7 overflow-hidden rounded-3xl border border-[#bcd1f5]/15 bg-[#070b13] p-8 shadow-2xl sm:p-12">
-                <div
-                  className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-20"
-                  style={{ backgroundImage: "url('/assets/hero-backdrop.jpg')" }}
-                />
-                <div className="relative border border-[#bcd1f5]/15 p-6 sm:p-10">
+              <div className="relative mt-6 overflow-hidden rounded-[16px] border border-[#eef0f5]/[0.12] bg-[#07080d] p-8 sm:p-12">
+                <div className="relative border border-[#eef0f5]/[0.1] p-6 sm:p-10">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <BrandLogo size={36} />
+                      <BrandLogo size={26} className="text-[#eef0f5]" />
                       <div>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#a6c1ee]">
-                          Nagarjuna College of Engineering and Technology · Bengaluru
+                        <p className="text-[13px] font-medium text-[#eef0f5]">
+                          Nagarjuna College of Engineering and Technology, Bengaluru
                         </p>
-                        <p className="mt-1 text-xs text-[#8d9ab0]">
+                        <p className="text-[12px] text-[#a3a9b8]">
                           Department of Computer Science and Engineering (AI &amp; ML)
                         </p>
                       </div>
                     </div>
-                    <span className="rounded-full border border-[#bcd1f5]/15 px-3 py-1 font-mono text-[10px] text-[#c7d3e6]">
+                    <span className="font-mono text-[12px] tabular-nums text-[#a3a9b8]">
                       {participant.certId}
                     </span>
                   </div>
 
                   <div className="my-12 text-center">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#8d9ab0]">
-                      Certificate of Participation
+                    <p className="font-mono text-[12px] text-[#7a8296]">
+                      Certificate of participation
                     </p>
-                    <h3 className="font-editorial mt-4 text-4xl italic text-white sm:text-5xl">
+                    <h3 className="heading-display mt-4 text-[36px] text-[#eef0f5] sm:text-[44px]">
                       {participant.certificateName || participant.name}
                     </h3>
-                    <p className="mt-2 text-xs text-[#9ca9bf]">
+                    <p className="mt-2 text-[14px] text-[#a3a9b8]">
                       {participant.designation}, {participant.department} ·{" "}
                       {participant.institution}
                     </p>
-                    <p className="mx-auto mt-6 max-w-2xl text-sm font-light leading-relaxed text-[#c7d3e6]">
+                    <p className="mx-auto mt-6 max-w-2xl text-[14px] leading-relaxed text-[#a3a9b8]">
                       has actively participated in the Five-Day Online Faculty Development
                       Programme on{" "}
-                      <span className="font-normal text-white">
-                        &ldquo;Beyond Generative AI: Exploring Agentic AI, Intelligent Systems and
-                        Emerging Technologies&rdquo;
+                      <span className="font-medium text-[#eef0f5]">
+                        Beyond Generative AI: Exploring Agentic AI, Intelligent Systems and
+                        Emerging Technologies
                       </span>{" "}
-                      held from <span className="font-normal text-white">14 to 18 December 2026</span>{" "}
+                      held from <span className="font-medium text-[#eef0f5]">14 to 18 December 2026</span>{" "}
                       with verified attendance of{" "}
-                      <span className="font-mono text-[#a6c1ee]">{attendancePct}%</span>.
+                      <span className="font-mono tabular-nums text-[#eef0f5]">{attendancePct}%</span>.
                     </p>
                   </div>
 
-                  <div className="mt-10 flex flex-wrap items-end justify-between gap-6 border-t border-[#bcd1f5]/10 pt-6">
-                    <div className="grid grid-cols-3 gap-6 text-left text-xs">
+                  <div className="mt-10 flex flex-wrap items-end justify-between gap-6 border-t border-[#eef0f5]/[0.08] pt-6">
+                    <div className="grid grid-cols-3 gap-6 text-left text-[13px]">
                       <div>
-                        <p className="font-medium text-white">Prof. Vijayakala</p>
-                        <p className="text-[11px] text-[#8d9ab0]">FDP Coordinator</p>
+                        <p className="font-medium text-[#eef0f5]">Prof. Vijayakala</p>
+                        <p className="text-[12px] text-[#7a8296]">FDP Coordinator</p>
                       </div>
                       <div>
-                        <p className="font-medium text-white">Dr. Rashmi P Karchi</p>
-                        <p className="text-[11px] text-[#8d9ab0]">Chairperson · HoD</p>
+                        <p className="font-medium text-[#eef0f5]">Dr. Rashmi P Karchi</p>
+                        <p className="text-[12px] text-[#7a8296]">Chairperson · HoD</p>
                       </div>
                       <div>
-                        <p className="font-medium text-white">Dr. Thippeswamy</p>
-                        <p className="text-[11px] text-[#8d9ab0]">Patron · Principal</p>
+                        <p className="font-medium text-[#eef0f5]">Dr. Thippeswamy</p>
+                        <p className="text-[12px] text-[#7a8296]">Patron · Principal</p>
                       </div>
                     </div>
 
-                    <div className="rounded-xl bg-white p-2">
+                    <div className="rounded-[8px] bg-white p-2">
                       <QRCodeSVG value={verifyUrl} size={64} />
                     </div>
                   </div>
@@ -882,17 +836,19 @@ export default function FacultyHubPage() {
                 <button
                   onClick={() => window.print()}
                   disabled={!eligibleForCert}
-                  className="btn-cerulean inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-45"
+                  className="btn-primary inline-flex h-10 items-center gap-2 px-5 text-[13px]"
                 >
-                  <Printer className="h-3.5 w-3.5" />
-                  {eligibleForCert ? "Download / Print E-Certificate" : "Reach 80% Attendance to Unlock"}
+                  <Printer className="h-4 w-4" strokeWidth={1.5} />
+                  {eligibleForCert
+                    ? "Download or print e-certificate"
+                    : "Reach 80% attendance to download"}
                 </button>
                 <Link
                   href={`/verify/${participant.certId}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#bcd1f5]/15 px-5 py-2.5 text-xs text-[#c7d3e6] hover:border-[#bcd1f5]/35"
+                  className="btn-secondary inline-flex h-10 items-center gap-2 px-5 text-[13px] font-medium"
                 >
-                  Public Verify Page
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  Public verification page
+                  <ExternalLink className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
                 </Link>
               </div>
             </section>

@@ -30,7 +30,7 @@ export default function PosterPage() {
           </div>
           <button
             onClick={() => window.print()}
-            className="btn-cerulean inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-medium"
+            className="btn-primary inline-flex h-10 items-center gap-2 px-5 text-[13px]"
           >
             <Printer className="h-3.5 w-3.5" />
             Save PDF / Print Poster
@@ -59,9 +59,8 @@ export default function PosterPage() {
                 </p>
                 <p className="text-xs text-slate-400">{FDP_INFO.department}</p>
 
-                <h2 className="heading-saltmere mt-5 text-4xl text-white sm:text-5xl">
-                  Beyond{" "}
-                  <span className="font-editorial italic text-[#c8daf7]">Generative</span> AI
+                <h2 className="heading-display mt-5 text-4xl text-[#eef0f5] sm:text-5xl">
+                  Beyond Generative AI
                 </h2>
                 <p className="mt-2 max-w-lg text-sm text-slate-200">{FDP_INFO.subtitle}</p>
 

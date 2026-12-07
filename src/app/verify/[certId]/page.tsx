@@ -25,7 +25,7 @@ export default function VerifyCertificatePage() {
     <div className="min-h-screen bg-[#05070b] text-[#f4f6fb]">
       <Navbar />
       <main className="mx-auto max-w-xl px-5 pb-20 pt-28 sm:px-8">
-        <div className="bento-card rounded-3xl p-8 text-center">
+        <div className="surface-card p-8 text-center">
           {record === undefined ? (
             <p className="font-mono text-xs text-slate-400">Verifying credential {certId}...</p>
           ) : record ? (
@@ -46,8 +46,8 @@ export default function VerifyCertificatePage() {
               <p className="font-mono text-[11px] uppercase tracking-widest text-[#8db2ff]">
                 {verified ? "Verified NCET Credential" : "Registered · Attendance In Progress"}
               </p>
-              <h1 className="heading-saltmere mt-2 text-3xl font-medium text-white">
-                {record.name}
+              <h1 className="heading-display mt-2 text-3xl text-[#eef0f5]">
+                {record.certificateName || record.name}
               </h1>
               <p className="mt-1 text-xs text-slate-400">
                 {record.designation} · {record.department} · {record.institution}

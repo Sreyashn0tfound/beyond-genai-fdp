@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { X, ArrowRight, Lock } from "lucide-react";
+import { X, ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 
 interface RegisterModalProps {
@@ -26,7 +26,7 @@ export function RegisterModal({ open, onClose }: RegisterModalProps) {
     setError("");
 
     if (!email.trim() || !password) {
-      setError("Please enter your email and password.");
+      setError("Enter both your email and password.");
       return;
     }
     if (mode === "register") {
@@ -66,7 +66,7 @@ export function RegisterModal({ open, onClose }: RegisterModalProps) {
         router.push("/hub");
       }
     } catch {
-      setError("Network error. Please try again.");
+      setError("Network error. Try again.");
     } finally {
       setSubmitting(false);
     }
@@ -74,55 +74,55 @@ export function RegisterModal({ open, onClose }: RegisterModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#04070d]/72 p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#07080d]/80 p-4"
       onClick={onClose}
     >
       <div
-        className="glass glass-sheet relative w-full max-w-md overflow-hidden p-7 sm:p-9"
+        className="relative w-full max-w-md rounded-[16px] border border-[#eef0f5]/[0.1] bg-[#11141c] p-6 sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          aria-label="Close modal"
-          className="absolute right-4 top-4 rounded-lg border border-[#bcd1f5]/12 p-1.5 text-[#8d9ab0] transition hover:border-[#bcd1f5]/30 hover:text-white"
+          aria-label="Close"
+          className="absolute right-4 top-4 rounded-[8px] border border-[#eef0f5]/[0.08] p-2 text-[#a3a9b8] transition-colors duration-150 hover:border-[#eef0f5]/[0.16] hover:text-[#eef0f5]"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" strokeWidth={1.5} />
         </button>
 
         <div className="mb-6 flex items-center gap-3">
-          <BrandLogo size={36} />
+          <BrandLogo size={24} className="text-[#eef0f5]" />
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#8cb2f0]">
-              {mode === "register" ? "Step 1 of 2 · Create Account" : "Faculty Hub Sign In"}
+            <p className="font-mono text-[12px] text-[#7a8296]">
+              {mode === "register" ? "Step 1 of 2" : "Faculty hub"}
             </p>
-            <h3 className="heading-saltmere text-2xl text-white">
-              {mode === "register" ? "Register for FDP" : "Welcome Back"}
+            <h3 className="text-[22px] font-medium leading-tight text-[#eef0f5]">
+              {mode === "register" ? "Register for the FDP" : "Sign in"}
             </h3>
           </div>
         </div>
 
-        <p className="mb-5 text-xs font-light leading-relaxed text-[#8d9ab0]">
+        <p className="mb-6 text-[14px] leading-relaxed text-[#a3a9b8]">
           {mode === "register"
-            ? "Create your account with email & password first — next you'll complete your official NCET FDP participant details."
-            : "Sign in with your registered email and password to open the Faculty Hub."}
+            ? "Create an account with your email and password, then fill in your NCET participant details."
+            : "Sign in with your registered email and password to open the Faculty hub."}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-[11px] text-[#9ca9bf]">Email ID *</label>
+            <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">Email address</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="faculty@college.edu.in"
-              className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 text-sm text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
+              placeholder="name@institution.edu"
+              className="field-input h-11 px-3.5 text-[14px]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[11px] text-[#9ca9bf]">
-              Password {mode === "register" ? "(min 6 characters)" : ""} *
+            <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">
+              {mode === "register" ? "Password (min 6 characters)" : "Password"}
             </label>
             <input
               type="password"
@@ -130,46 +130,43 @@ export function RegisterModal({ open, onClose }: RegisterModalProps) {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 text-sm text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
+              placeholder="Password"
+              className="field-input h-11 px-3.5 text-[14px]"
             />
           </div>
 
           {mode === "register" && (
             <div>
-              <label className="mb-1.5 block text-[11px] text-[#9ca9bf]">
-                Confirm Password *
-              </label>
+              <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">Confirm password</label>
               <input
                 type="password"
                 required
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 text-sm text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
+                placeholder="Repeat password"
+                className="field-input h-11 px-3.5 text-[14px]"
               />
             </div>
           )}
 
-          {error && <p className="text-xs text-rose-300">{error}</p>}
+          {error && <p className="text-[13px] text-[#e5484d]">{error}</p>}
 
           <button
             type="submit"
             disabled={submitting}
-            className="btn-cerulean mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium disabled:opacity-60"
+            className="btn-primary mt-2 inline-flex h-11 w-full items-center justify-center gap-2 px-5 text-[14px]"
           >
-            <Lock className="h-3.5 w-3.5" />
             {submitting
-              ? "Please wait..."
+              ? "Please wait"
               : mode === "register"
-              ? "Create Account & Continue"
-              : "Sign In"}
-            <ArrowRight className="h-4 w-4" />
+              ? "Create account"
+              : "Sign in"}
+            <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </form>
 
-        <div className="mt-6 border-t border-[#bcd1f5]/[0.08] pt-4 text-center text-xs text-[#8d9ab0]">
+        <div className="mt-6 border-t border-[#eef0f5]/[0.08] pt-4 text-center text-[13px] text-[#7a8296]">
           {mode === "register" ? (
             <>
               Already registered?{" "}
@@ -179,7 +176,7 @@ export function RegisterModal({ open, onClose }: RegisterModalProps) {
                   setMode("login");
                   setError("");
                 }}
-                className="font-medium text-[#a6c1ee] hover:underline"
+                className="font-medium text-[#eef0f5] hover:underline"
               >
                 Sign in
               </button>
@@ -193,9 +190,9 @@ export function RegisterModal({ open, onClose }: RegisterModalProps) {
                   setMode("register");
                   setError("");
                 }}
-                className="font-medium text-[#a6c1ee] hover:underline"
+                className="font-medium text-[#eef0f5] hover:underline"
               >
-                Create account
+                Register
               </button>
             </>
           )}

@@ -1,19 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  Radio,
-  Users,
-  Megaphone,
-  FileCheck2,
-  Download,
-  RefreshCw,
-  Printer,
-  Shield,
-  CheckCircle2,
-  Upload,
-  Mail,
-} from "lucide-react";
+import { Download, RefreshCw, Printer, Upload, Mail } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { FDP_DAYS, FDP_INFO } from "@/lib/fdp-data";
 import {
@@ -49,7 +37,6 @@ export default function AdminPage() {
   const [annStatus, setAnnStatus] = useState("");
   const [annBusy, setAnnBusy] = useState(false);
 
-  // Teams CSV cross-verification
   const [csvDay, setCsvDay] = useState(1);
   const [csvStatus, setCsvStatus] = useState("");
   const [csvBusy, setCsvBusy] = useState(false);
@@ -124,9 +111,9 @@ export default function AdminPage() {
       if (data.warning) {
         setAnnStatus(data.warning);
       } else if (annSendEmail) {
-        setAnnStatus(`Published to Hub & emailed ${data.emailedCount ?? 0} participants.`);
+        setAnnStatus(`Published to Hub and emailed ${data.emailedCount ?? 0} participants`);
       } else {
-        setAnnStatus("Published live to Faculty Hub.");
+        setAnnStatus("Published live to Faculty hub");
       }
     } catch {
       setAnnStatus("Network error while broadcasting.");
@@ -142,16 +129,15 @@ export default function AdminPage() {
     setCsvStatus("");
     try {
       const raw = await file.text();
-      // Extract every email address appearing in the MS Teams Attendance Report CSV
       const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
       const found = Array.from(new Set((raw.match(emailRegex) || []).map((m) => m.toLowerCase())));
       if (found.length === 0) {
-        setCsvStatus("No email addresses found in that CSV. Make sure it's a Teams Attendance Report.");
+        setCsvStatus("No email addresses found in that CSV.");
         return;
       }
       const { matchedCount } = await applyTeamsCsvAttendance(csvDay, found);
       setCsvStatus(
-        `Parsed ${found.length} Teams emails → Verified & marked ${matchedCount} registered participants for Day 0${csvDay}.`
+        `Parsed ${found.length} Teams emails and verified ${matchedCount} registered participants for Day ${csvDay}`
       );
       await loadAll();
     } catch {
@@ -217,39 +203,30 @@ export default function AdminPage() {
     : "—";
 
   return (
-    <div className="min-h-screen bg-transparent text-[#f2f5fa]">
+    <div className="min-h-screen bg-[#0b0d14] text-[#eef0f5]">
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-6 pb-24 pt-28 sm:px-10">
+      <main className="mx-auto max-w-5xl px-6 pb-24 pt-28 sm:px-8">
         {!authed ? (
           <div className="mx-auto max-w-md pt-12">
-            <div className="bento-card rounded-3xl p-8 sm:p-10">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#bcd1f5]/15 bg-[#bcd1f5]/[0.04] px-3 py-1 font-mono text-[10px] tracking-wider text-[#a6c1ee]">
-                <Shield className="h-3 w-3" />
-                COORDINATOR STAGE CONTROLLER
-              </div>
-              <h1 className="heading-saltmere mt-5 text-3xl text-white">
-                Coordinator{" "}
-                <span className="font-editorial italic text-[#c8daf7]">Access</span>
-              </h1>
-              <p className="mt-2.5 text-xs font-light leading-relaxed text-[#8d9ab0]">
+            <div className="surface-card p-8">
+              <p className="font-mono text-[12px] text-[#7a8296]">Coordinator console</p>
+              <h1 className="heading-display mt-2 text-[28px] text-[#eef0f5]">Admin access</h1>
+              <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">
                 Authorised FDP coordinators only. Enter your coordinator passcode to manage live
-                sessions, attendance codes, and broadcasts.
+                sessions, attendance codes and broadcasts.
               </p>
-              <form onSubmit={handleAuth} className="mt-7 space-y-3.5">
+              <form onSubmit={handleAuth} className="mt-6 space-y-4">
                 <input
                   type="password"
                   value={passInput}
                   onChange={(e) => setPassInput(e.target.value)}
-                  placeholder="Enter coordinator passcode"
-                  className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 text-sm text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
+                  placeholder="Coordinator passcode"
+                  className="field-input h-11 px-3.5 text-[14px]"
                 />
-                {authError && <p className="text-xs text-rose-300">{authError}</p>}
-                <button
-                  type="submit"
-                  className="btn-cerulean w-full rounded-full py-3 text-sm font-medium"
-                >
-                  Unlock Controller
+                {authError && <p className="text-[13px] text-[#e5484d]">{authError}</p>}
+                <button type="submit" className="btn-primary h-11 w-full text-[14px]">
+                  Continue
                 </button>
               </form>
             </div>
@@ -257,85 +234,76 @@ export default function AdminPage() {
         ) : (
           <div className="space-y-16">
             {/* Header */}
-            <div className="flex flex-wrap items-end justify-between gap-5 border-b border-[#bcd1f5]/[0.08] pb-8">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#eef0f5]/[0.08] pb-8">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#8cb2f0]">
+                <p className="font-mono text-[12px] text-[#7a8296]">
                   NCET CSE (AI &amp; ML) ·{" "}
-                  {isFirebaseConfigured ? "Firebase Connected" : "Awaiting Firebase Keys"}
+                  {isFirebaseConfigured ? "Firebase connected" : "Awaiting Firebase keys"}
                 </p>
-                <h1 className="heading-saltmere mt-2 text-3xl text-white sm:text-4xl">
-                  Stage{" "}
-                  <span className="font-editorial italic text-[#c8daf7]">Controller</span>
+                <h1 className="heading-display mt-2 text-[32px] text-[#eef0f5]">
+                  Coordinator console
                 </h1>
               </div>
               <div className="no-print flex flex-wrap gap-3">
                 <button
                   onClick={exportCsv}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#bcd1f5]/15 bg-[#bcd1f5]/[0.03] px-4 py-2 text-xs text-[#edf1f7] transition hover:border-[#bcd1f5]/35"
+                  className="btn-secondary inline-flex h-10 items-center gap-2 px-4 text-[13px] font-medium"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
                   Export CSV
                 </button>
                 <button
                   onClick={() => window.print()}
-                  className="btn-cerulean inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium"
+                  className="btn-primary inline-flex h-10 items-center gap-2 px-4 text-[13px]"
                 >
-                  <Printer className="h-3.5 w-3.5" />
-                  Print Dept. Report
+                  <Printer className="h-4 w-4" strokeWidth={1.5} />
+                  Print report
                 </button>
               </div>
             </div>
 
-            {/* KPIs */}
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Clean Numeric Stat Row (no decorative icons/sparklines) */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { label: "Registered Faculty", value: participants.length, icon: Users },
-                { label: "80% Cert Eligible", value: eligibleCount, icon: CheckCircle2 },
-                { label: "Task Submissions", value: submissions.length, icon: FileCheck2 },
-                { label: "Avg Rating", value: `${avgRating} / 5`, icon: Radio },
-              ].map((kpi) => {
-                const Icon = kpi.icon;
-                return (
-                  <div key={kpi.label} className="bento-card rounded-2xl p-6">
-                    <div className="flex items-center justify-between text-xs text-[#8d9ab0]">
-                      <span>{kpi.label}</span>
-                      <Icon className="h-4 w-4 text-[#8cb2f0]" />
-                    </div>
-                    <p className="mt-3 font-mono text-2xl text-white">{kpi.value}</p>
-                  </div>
-                );
-              })}
+                { label: "Registered faculty", value: String(participants.length) },
+                { label: "Certificate eligible", value: String(eligibleCount) },
+                { label: "Task submissions", value: String(submissions.length) },
+                { label: "Average rating", value: `${avgRating} / 5` },
+              ].map((kpi) => (
+                <div key={kpi.label} className="surface-card p-5">
+                  <p className="text-[13px] text-[#a3a9b8]">{kpi.label}</p>
+                  <p className="mt-3 font-mono text-[28px] font-medium leading-none tabular-nums text-[#eef0f5]">
+                    {kpi.value}
+                  </p>
+                </div>
+              ))}
             </div>
 
-            {/* Live Stage Controls */}
+            {/* 01 Live Session Controls */}
             {config && (
-              <section className="no-print space-y-6">
+              <section className="no-print space-y-5">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#8cb2f0]">
-                    01 · Live Session Controls
-                  </p>
-                  <h2 className="heading-saltmere mt-1.5 text-2xl text-white">
-                    Active Day, Teams &amp; Attendance Code
+                  <p className="font-mono text-[12px] text-[#7a8296]">01 · Session controls</p>
+                  <h2 className="heading-display mt-1 text-[24px] text-[#eef0f5]">
+                    Active day, Teams link and attendance code
                   </h2>
                 </div>
 
-                <div className="bento-card space-y-7 rounded-2xl p-7 sm:p-9">
+                <div className="surface-card space-y-6 p-6 sm:p-8">
                   <div>
-                    <label className="mb-3 block font-mono text-[10px] uppercase tracking-wider text-[#6e7c94]">
-                      Active Programme Day
-                    </label>
-                    <div className="flex flex-wrap gap-2.5">
+                    <label className="mb-2.5 block text-[13px] text-[#a3a9b8]">Active day</label>
+                    <div className="flex flex-wrap gap-2">
                       {FDP_DAYS.map((d) => (
                         <button
                           key={d.day}
                           onClick={() => handleUpdateConfig({ activeDay: d.day })}
-                          className={`rounded-full border px-4 py-1.5 font-mono text-xs transition ${
+                          className={`h-9 rounded-[8px] border px-3.5 font-mono text-[13px] tabular-nums transition-colors ${
                             config.activeDay === d.day
-                              ? "border-[#a6c1ee]/50 bg-[#a6c1ee]/15 text-white"
-                              : "border-[#bcd1f5]/10 text-[#8d9ab0] hover:border-[#bcd1f5]/25"
+                              ? "border-[#6a95e8] bg-[#1a1e28] text-[#eef0f5]"
+                              : "border-[#eef0f5]/[0.08] text-[#a3a9b8] hover:border-[#eef0f5]/[0.16]"
                           }`}
                         >
-                          Day 0{d.day}
+                          Day {d.day}
                         </button>
                       ))}
                     </div>
@@ -344,66 +312,65 @@ export default function AdminPage() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <button
                       onClick={() => handleUpdateConfig({ sessionLive: !config.sessionLive })}
-                      className={`rounded-xl border p-4 text-left text-xs transition ${
+                      className={`rounded-[10px] border p-4 text-left transition-colors ${
                         config.sessionLive
-                          ? "border-[#8cb2f0]/50 bg-[#8cb2f0]/12 text-white"
-                          : "border-[#bcd1f5]/10 bg-[#bcd1f5]/[0.02] text-[#9ca9bf]"
+                          ? "border-[#4cc38a]/50 bg-[#1a1e28] text-[#eef0f5]"
+                          : "border-[#eef0f5]/[0.08] bg-[#11141c] text-[#a3a9b8]"
                       }`}
                     >
-                      <p className="font-mono text-[10px] uppercase text-[#6e7c94]">Session Status</p>
-                      <p className="mt-1.5 font-medium">
-                        {config.sessionLive ? "● Live on Microsoft Teams" : "○ Standby / Scheduled"}
+                      <p className="text-[12px] text-[#7a8296]">Session status</p>
+                      <p className="mt-1 text-[14px] font-medium">
+                        {config.sessionLive ? "Live on Microsoft Teams" : "Standby"}
                       </p>
                     </button>
 
                     <button
                       onClick={() => handleUpdateConfig({ attendanceOpen: !config.attendanceOpen })}
-                      className={`rounded-xl border p-4 text-left text-xs transition ${
+                      className={`rounded-[10px] border p-4 text-left transition-colors ${
                         config.attendanceOpen
-                          ? "border-[#8cb2f0]/50 bg-[#8cb2f0]/12 text-white"
-                          : "border-[#bcd1f5]/10 bg-[#bcd1f5]/[0.02] text-[#9ca9bf]"
+                          ? "border-[#6a95e8]/60 bg-[#1a1e28] text-[#eef0f5]"
+                          : "border-[#eef0f5]/[0.08] bg-[#11141c] text-[#a3a9b8]"
                       }`}
                     >
-                      <p className="font-mono text-[10px] uppercase text-[#6e7c94]">
-                        Attendance Window
-                      </p>
-                      <p className="mt-1.5 font-medium">
-                        {config.attendanceOpen ? "Open for Check-In" : "Closed"}
+                      <p className="text-[12px] text-[#7a8296]">Attendance window</p>
+                      <p className="mt-1 text-[14px] font-medium">
+                        {config.attendanceOpen ? "Open for check-in" : "Closed"}
                       </p>
                     </button>
                   </div>
 
                   <div className="grid gap-6 sm:grid-cols-2">
                     <div>
-                      <label className="mb-2 block font-mono text-[10px] uppercase tracking-wider text-[#6e7c94]">
-                        Daily 4-Digit Code
+                      <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">
+                        Daily 4-digit code
                       </label>
                       <div className="flex items-center gap-2.5">
                         <input
                           type="text"
                           value={config.attendanceCode}
                           onChange={(e) => handleUpdateConfig({ attendanceCode: e.target.value })}
-                          className="w-36 rounded-xl border border-[#bcd1f5]/15 bg-[#bcd1f5]/[0.04] px-4 py-2.5 font-mono text-lg tracking-widest text-[#a6c1ee] outline-none focus:border-[#8cb2f0]"
+                          className="field-input h-11 w-36 px-3.5 font-mono text-[16px] tracking-widest tabular-nums"
                         />
                         <button
                           onClick={rotateCode}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#bcd1f5]/12 px-3.5 py-2.5 text-xs text-[#c7d3e6] hover:border-[#bcd1f5]/30"
+                          className="btn-secondary inline-flex h-11 items-center gap-2 px-4 text-[13px]"
                         >
-                          <RefreshCw className="h-3.5 w-3.5" />
+                          <RefreshCw className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
                           Rotate
                         </button>
                       </div>
                     </div>
 
                     <div>
-                      <label className="mb-2 block font-mono text-[10px] uppercase tracking-wider text-[#6e7c94]">
+                      <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">
                         Microsoft Teams URL
                       </label>
                       <input
                         type="url"
                         value={config.teamsUrl}
                         onChange={(e) => handleUpdateConfig({ teamsUrl: e.target.value })}
-                        className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 text-xs text-white outline-none focus:border-[#8cb2f0]"
+                        placeholder="https://teams.microsoft.com/..."
+                        className="field-input h-11 px-3.5 text-[14px]"
                       />
                     </div>
                   </div>
@@ -411,93 +378,91 @@ export default function AdminPage() {
               </section>
             )}
 
-            {/* Broadcast Composer */}
+            {/* 02 Broadcast */}
             {config && (
-              <section className="no-print space-y-6">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8cb2f0]">
-                  <Megaphone className="h-3.5 w-3.5" />
-                  02 · Live Broadcast
+              <section className="no-print space-y-5">
+                <div>
+                  <p className="font-mono text-[12px] text-[#7a8296]">02 · Broadcasts</p>
+                  <h2 className="heading-display mt-1 text-[24px] text-[#eef0f5]">
+                    Post notice to Faculty hub
+                  </h2>
                 </div>
-                <div className="bento-card rounded-2xl p-7 sm:p-9">
-                  <h2 className="text-lg font-normal text-white">Post Notice to Faculty Hub</h2>
-                  <p className="mt-1 text-xs font-light text-[#8d9ab0]">
-                    Appears immediately inside every participant&apos;s Hub.
-                  </p>
-                  <form onSubmit={handleBroadcast} className="mt-5 space-y-4">
+
+                <div className="surface-card p-6 sm:p-8">
+                  <form onSubmit={handleBroadcast} className="space-y-4">
                     <input
                       type="text"
                       required
                       value={annTitle}
                       onChange={(e) => setAnnTitle(e.target.value)}
-                      placeholder="Headline (e.g., Day 03 starting in 10 mins — Attendance open)"
-                      className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] px-4 py-3 text-sm text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
+                      placeholder="Broadcast headline"
+                      className="field-input h-11 px-3.5 text-[14px]"
                     />
                     <textarea
                       rows={3}
                       required
                       value={annBody}
                       onChange={(e) => setAnnBody(e.target.value)}
-                      placeholder="Message body, links, or session notes..."
-                      className="w-full rounded-xl border border-[#bcd1f5]/12 bg-[#bcd1f5]/[0.03] p-4 text-sm font-light text-white placeholder-[#6e7c94] outline-none focus:border-[#8cb2f0]"
+                      placeholder="Announcement details or session links"
+                      className="field-input p-3.5 text-[14px]"
                     />
-                    <label className="flex items-center gap-2.5 text-xs text-[#c7d3e6]">
+                    <label className="flex items-center gap-2.5 text-[13px] text-[#a3a9b8]">
                       <input
                         type="checkbox"
                         checked={annSendEmail}
                         onChange={(e) => setAnnSendEmail(e.target.checked)}
-                        className="h-4 w-4 rounded border-[#bcd1f5]/25 bg-[#060910] accent-[#5a82cf]"
+                        className="h-4 w-4 rounded border-[#eef0f5]/20 bg-[#0b0d14] accent-[#6a95e8]"
                       />
-                      <Mail className="h-3.5 w-3.5 text-[#8cb2f0]" />
-                      Also email this broadcast to all registered faculty ({participants.length})
+                      <Mail className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
+                      Email all registered faculty ({participants.length})
                     </label>
                     <div className="flex flex-wrap items-center gap-4">
                       <button
                         type="submit"
                         disabled={annBusy}
-                        className="btn-cerulean rounded-full px-6 py-2.5 text-xs font-medium disabled:opacity-50"
+                        className="btn-primary h-10 px-5 text-[13px]"
                       >
-                        {annBusy ? "Publishing..." : "Publish Broadcast"}
+                        {annBusy ? "Publishing" : "Publish broadcast"}
                       </button>
-                      {annStatus && <span className="text-xs text-[#a6c1ee]">{annStatus}</span>}
+                      {annStatus && <span className="text-[13px] text-[#a3a9b8]">{annStatus}</span>}
                     </div>
                   </form>
                 </div>
               </section>
             )}
 
-            {/* Microsoft Teams CSV Attendance Cross-Verifier */}
-            <section className="no-print space-y-6">
-              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8cb2f0]">
-                <Upload className="h-3.5 w-3.5" />
-                03 · Microsoft Teams Attendance Cross-Verification
-              </div>
-              <div className="bento-card rounded-2xl p-7 sm:p-9">
-                <h2 className="text-lg font-normal text-white">
-                  Upload Teams Meeting Attendance CSV
-                </h2>
-                <p className="mt-1.5 max-w-2xl text-xs font-light leading-relaxed text-[#8d9ab0]">
-                  Download the Attendance Report (.csv) from Microsoft Teams after each evening&apos;s
-                  session and upload it here. We automatically match attendee emails against
-                  registered faculty and mark them <strong className="text-white">Teams-Verified</strong>{" "}
-                  for that day — zero fake code sharing.
+            {/* 03 Teams CSV Cross-Verifier */}
+            <section className="no-print space-y-5">
+              <div>
+                <p className="font-mono text-[12px] text-[#7a8296]">
+                  03 · Attendance verification
                 </p>
+                <h2 className="heading-display mt-1 text-[24px] text-[#eef0f5]">
+                  Upload Microsoft Teams attendance CSV
+                </h2>
+              </div>
 
-                <div className="mt-6 flex flex-wrap items-center gap-4">
+              <div className="surface-card p-6 sm:p-8">
+                <p className="max-w-2xl text-[14px] leading-relaxed text-[#a3a9b8]">
+                  Download the attendance report (.csv) from Microsoft Teams after each session and
+                  upload it here to cross-verify registered faculty automatically.
+                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-3">
                   <select
                     value={csvDay}
                     onChange={(e) => setCsvDay(Number(e.target.value))}
-                    className="rounded-xl border border-[#bcd1f5]/15 bg-[#0c121e] px-4 py-2.5 font-mono text-xs text-white outline-none"
+                    className="field-input h-10 w-64 px-3.5 font-mono text-[13px]"
                   >
                     {FDP_DAYS.map((d) => (
                       <option key={d.day} value={d.day}>
-                        Day 0{d.day} — {d.shortTheme}
+                        Day {d.day} — {d.shortTheme}
                       </option>
                     ))}
                   </select>
 
-                  <label className="btn-cerulean inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-medium">
-                    <Upload className="h-3.5 w-3.5" />
-                    {csvBusy ? "Verifying CSV..." : "Upload Teams CSV"}
+                  <label className="btn-primary inline-flex h-10 cursor-pointer items-center gap-2 px-5 text-[13px]">
+                    <Upload className="h-4 w-4" strokeWidth={1.5} />
+                    {csvBusy ? "Verifying CSV" : "Upload Teams CSV"}
                     <input
                       type="file"
                       accept=".csv,.tsv,.txt"
@@ -506,74 +471,73 @@ export default function AdminPage() {
                     />
                   </label>
                 </div>
-                {csvStatus && <p className="mt-4 text-xs text-[#a6c1ee]">{csvStatus}</p>}
+                {csvStatus && <p className="mt-4 text-[13px] text-[#4cc38a]">{csvStatus}</p>}
               </div>
             </section>
 
-            {/* Attendance Ledger */}
-            <section className="space-y-6">
+            {/* 04 Registered Participants */}
+            <section className="space-y-5">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#8cb2f0]">
-                  03 · Departmental Attendance Ledger
-                </p>
-                <h2 className="heading-saltmere mt-1.5 text-2xl text-white">
-                  Registered Participants ({participants.length})
+                <p className="font-mono text-[12px] text-[#7a8296]">04 · Attendance ledger</p>
+                <h2 className="heading-display mt-1 text-[24px] tabular-nums text-[#eef0f5]">
+                  Registered participants ({participants.length})
                 </h2>
-                <p className="mt-1 text-xs font-light text-[#8d9ab0]">
+                <p className="mt-1 text-[13px] text-[#7a8296]">
                   {FDP_INFO.title} · {FDP_INFO.dates} · {FDP_INFO.shortInstitution}
                 </p>
               </div>
 
-              <div className="bento-card overflow-hidden rounded-2xl p-6 sm:p-8">
+              <div className="surface-card overflow-hidden p-6">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#bcd1f5]/10 font-mono text-[10px] uppercase tracking-wider text-[#6e7c94]">
+                  <table className="w-full text-left text-[13px]">
+                    <thead className="border-b border-[#eef0f5]/[0.08] font-mono text-[12px] text-[#7a8296]">
                       <tr>
-                        <th className="py-3 pr-4">Participant</th>
-                        <th className="py-3 pr-4">Institution / Dept</th>
-                        <th className="py-3 pr-4">Cert ID</th>
-                        <th className="py-3 pr-4">Attendance</th>
-                        <th className="py-3">Status</th>
+                        <th className="py-3 pr-4 font-normal">Participant</th>
+                        <th className="py-3 pr-4 font-normal">Institution / Dept</th>
+                        <th className="py-3 pr-4 font-normal">Certificate ID</th>
+                        <th className="py-3 pr-4 text-right font-normal">Attendance</th>
+                        <th className="py-3 text-right font-normal">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#bcd1f5]/[0.06] text-[#c7d3e6]">
+                    <tbody className="divide-y divide-[#eef0f5]/[0.06] text-[#a3a9b8]">
                       {participants.length === 0 ? (
                         <tr>
-                          <td colSpan={5} className="py-10 text-center text-[#6e7c94]">
-                            No registrations yet. Participants will appear here live as they
-                            register.
+                          <td colSpan={5} className="py-10 text-center text-[#7a8296]">
+                            No registrations yet.
                           </td>
                         </tr>
                       ) : (
                         participants.map((p) => {
                           const pct = Math.round((p.attendedDays.length / 5) * 100);
                           return (
-                            <tr key={p.id}>
-                              <td className="py-4 pr-4">
-                                <p className="font-medium text-white">{p.name}</p>
-                                <p className="text-[11px] text-[#6e7c94]">{p.email}</p>
+                            <tr key={p.id} className="transition-colors hover:bg-[#1a1e28]/60">
+                              <td className="py-3.5 pr-4">
+                                <p className="font-medium text-[#eef0f5]">
+                                  {p.certificateName || p.name || p.email}
+                                </p>
+                                <p className="text-[12px] text-[#7a8296]">{p.email}</p>
                               </td>
-                              <td className="py-4 pr-4">
-                                <p>{p.institution}</p>
-                                <p className="text-[11px] text-[#6e7c94]">
+                              <td className="py-3.5 pr-4">
+                                <p className="text-[#eef0f5]">{p.institution || "—"}</p>
+                                <p className="text-[12px] text-[#7a8296]">
                                   {p.designation} · {p.department}
                                 </p>
                               </td>
-                              <td className="py-4 pr-4 font-mono text-[11px] text-[#a6c1ee]">
+                              <td className="py-3.5 pr-4 font-mono text-[12px] tabular-nums text-[#a3a9b8]">
                                 {p.certId}
                               </td>
-                              <td className="py-4 pr-4 font-mono">
+                              <td className="py-3.5 pr-4 text-right font-mono tabular-nums text-[#eef0f5]">
                                 {p.attendedDays.length}/5 ({pct}%)
                               </td>
-                              <td className="py-4">
+                              <td className="py-3.5 text-right font-mono text-[12px]">
                                 <span
-                                  className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${
+                                  className={
                                     p.attendedDays.length >= 4
-                                      ? "border-[#8cb2f0]/40 bg-[#8cb2f0]/15 text-[#c8daf7]"
-                                      : "border-[#bcd1f5]/10 text-[#6e7c94]"
-                                  }`}
+                                      ? "text-[#4cc38a]"
+                                      : "text-[#7a8296]"
+                                  }
                                 >
-                                  {p.attendedDays.length >= 4 ? "ELIGIBLE" : "IN PROGRESS"}
+                                  {p.attendedDays.length >= 4 ? "Eligible" : "In progress"}
                                 </span>
                               </td>
                             </tr>
@@ -586,32 +550,30 @@ export default function AdminPage() {
               </div>
             </section>
 
-            {/* Guided Activity Submissions */}
-            <section className="no-print space-y-6">
+            {/* 05 Submissions */}
+            <section className="no-print space-y-5">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#8cb2f0]">
-                  04 · Practical Reflections
-                </p>
-                <h2 className="heading-saltmere mt-1.5 text-2xl text-white">
+                <p className="font-mono text-[12px] text-[#7a8296]">05 · Practical reflections</p>
+                <h2 className="heading-display mt-1 text-[24px] tabular-nums text-[#eef0f5]">
                   Submissions ({submissions.length})
                 </h2>
               </div>
 
-              <div className="bento-card rounded-2xl p-6 sm:p-8">
+              <div className="surface-card p-6">
                 {submissions.length === 0 ? (
-                  <p className="py-4 text-xs text-[#6e7c94]">No submissions yet.</p>
+                  <p className="py-4 text-[14px] text-[#7a8296]">No submissions yet.</p>
                 ) : (
-                  <div className="divide-y divide-[#bcd1f5]/[0.07]">
+                  <div className="divide-y divide-[#eef0f5]/[0.08]">
                     {submissions.map((s) => (
                       <div
                         key={s.id}
                         className="flex flex-wrap items-start justify-between gap-4 py-5 first:pt-0 last:pb-0"
                       >
                         <div className="max-w-2xl">
-                          <p className="font-mono text-[11px] text-[#8cb2f0]">
-                            DAY 0{s.day} · {s.participantName} ({s.participantInstitution})
+                          <p className="font-mono text-[12px] text-[#7a8296]">
+                            Day {s.day} · {s.participantName} ({s.participantInstitution})
                           </p>
-                          <p className="mt-2 text-sm font-light leading-relaxed text-[#c7d3e6]">
+                          <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">
                             {s.responseText}
                           </p>
                           {s.linkUrl && (
@@ -619,7 +581,7 @@ export default function AdminPage() {
                               href={s.linkUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="mt-2 inline-block font-mono text-[11px] text-[#a6c1ee] underline"
+                              className="mt-2 inline-block font-mono text-[12px] text-[#6a95e8] underline"
                             >
                               {s.linkUrl}
                             </a>
@@ -631,9 +593,9 @@ export default function AdminPage() {
                             loadAll();
                           }}
                           disabled={s.status === "reviewed"}
-                          className="rounded-full border border-[#bcd1f5]/15 px-4 py-1.5 text-[11px] text-white transition hover:border-[#a6c1ee]/45 disabled:border-[#8cb2f0]/30 disabled:text-[#a6c1ee]"
+                          className="btn-secondary h-9 px-3.5 text-[12px] disabled:text-[#4cc38a]"
                         >
-                          {s.status === "reviewed" ? "✓ Reviewed" : "Mark Reviewed"}
+                          {s.status === "reviewed" ? "Reviewed" : "Mark reviewed"}
                         </button>
                       </div>
                     ))}

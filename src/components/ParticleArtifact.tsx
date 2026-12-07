@@ -321,8 +321,8 @@ export function ParticleArtifact({ imageSrc, alt, className = "" }: ParticleArti
           loaded ? "opacity-100" : "opacity-0"
         }`}
       />
-      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-white/10 bg-black/45 px-3 py-1 font-mono text-[11px] tracking-wide text-slate-300/80 backdrop-blur-md">
-        Hover sculpture to dissolve into particles
+      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 font-mono text-[12px] text-[#a3a9b8]">
+        Hover sculpture to disperse
       </div>
     </div>
   );
