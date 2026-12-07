@@ -74,11 +74,11 @@ export function RegisterModal({ open, onClose }: RegisterModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#07080d]/80 p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#07080d]/72 p-4"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md rounded-[16px] border border-[#eef0f5]/[0.1] bg-[#11141c] p-6 sm:p-8"
+        className="nebula-modal relative w-full max-w-md p-6 sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <button

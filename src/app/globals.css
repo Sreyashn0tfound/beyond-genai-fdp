@@ -1,16 +1,30 @@
 @import "tailwindcss";
 
-/* Ink neutral ramp + disciplined motion tokens (unslop by @heydamir, CC BY 4.0) */
+/* Zen-Nebula smoked-glass tokens (JustAdumbPrsn/Zen-Nebula)
+   paired with Ink neutrals & unslop discipline (@heydamir, CC BY 4.0) */
 :root {
   color-scheme: dark;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Zen-Nebula core tokens (nebula/config.css dark values) */
+  --nebula-glass: blur(32px) saturate(140%);
+  --nebula-glass-subtle: blur(12px) saturate(140%);
+  --nebula-color-glass: rgb(0 0 0 / 42%);
+  --nebula-ui-tint: rgb(0 0 0 / 24%);
+  --nebula-color-min: rgb(0 0 0 / 22%);
+  --nebula-color: rgb(0 0 0 / 36%);
+  --nebula-color-hover: rgb(0 0 0 / 48%);
+  --nebula-color-selected: rgb(0 0 0 / 58%);
+  --nebula-color-shadow: rgb(0 0 0 / 55%);
+  --nebula-border-radius: 13px;
+  --nebula-inner-radius: 9px;
+
+  /* Unslop Ink neutral text roles & single accent */
   --surface-deep: #07080d;
-  --surface-page: #0b0d14;
-  --surface-card: #11141c;
-  --surface-raised: #1a1e28;
-  --border-hairline: rgba(238, 240, 245, 0.08);
-  --border-hover: rgba(238, 240, 245, 0.16);
+  --surface-page: #0a0c12;
+  --border-hairline: rgba(238, 240, 245, 0.09);
+  --border-hover: rgba(238, 240, 245, 0.17);
   --text-primary: #eef0f5;
   --text-secondary: #a3a9b8;
   --text-muted: #7a8296;
@@ -33,21 +47,35 @@ html {
 body {
   background-color: var(--surface-page);
   color: var(--text-primary);
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-/* Display heading: tight tracking only for large display sizes */
+/* Continuous Zen Browser wallpaper layer behind smoked-glass surfaces */
+.nebula-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: #07090f;
+  background-image:
+    linear-gradient(180deg, rgba(7, 9, 15, 0.42) 0%, rgba(7, 9, 15, 0.78) 55%, rgba(7, 9, 15, 0.9) 100%),
+    url("/assets/hero-backdrop.jpg");
+  background-size: cover;
+  background-position: center top;
+  pointer-events: none;
+}
+
+/* Display heading */
 .heading-display {
-  font-family: var(--font-sans), sans-serif;
+  font-family: var(--font-sans);
   font-weight: 500;
   letter-spacing: -0.028em;
   line-height: 1.05;
 }
 
-/* Quiet volumetric rays for the hero scene only */
+/* Quiet volumetric rays in hero */
 .god-rays {
   background:
     conic-gradient(
@@ -62,34 +90,124 @@ body {
   mix-blend-mode: screen;
 }
 
-/* Raised surface card — depth from surface step + 8% hairline, no glow */
-.surface-card {
-  background-color: var(--surface-card);
+/* ── ZEN-NEBULA SMOKED GLASS SURFACES ─────────────────────────────────────── */
+
+/* Zen-Nebula floating toolbar / sidebar frame */
+.nebula-bar {
+  background: var(--nebula-color-glass);
+  -webkit-backdrop-filter: var(--nebula-glass);
+  backdrop-filter: var(--nebula-glass);
   border: 1px solid var(--border-hairline);
-  border-radius: 14px;
-  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  border-radius: var(--nebula-border-radius);
+  box-shadow:
+    0 12px 32px var(--nebula-color-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Zen-Nebula smoked-glass card (13px radius, subtle shadow, crisp hairline) */
+.surface-card {
+  background: var(--nebula-color);
+  -webkit-backdrop-filter: var(--nebula-glass-subtle);
+  backdrop-filter: var(--nebula-glass-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--nebula-border-radius);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
 }
 
 .surface-card:hover {
   border-color: var(--border-hover);
 }
 
-/* Quiet floating panel over the hero scene image */
-.scene-stat {
-  background-color: rgba(11, 13, 20, 0.78);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(238, 240, 245, 0.12);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+/* Zen-Nebula nested inner tile (radius = 13px - 4px = 9px) */
+.nebula-tile {
+  background: var(--nebula-color-min);
+  border: 1px solid rgba(238, 240, 245, 0.07);
+  border-radius: var(--nebula-inner-radius);
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 
-/* Primary button on dark: off-white from the Ink ramp with dark text */
+.nebula-tile:hover {
+  background: var(--nebula-color-hover);
+  border-color: var(--border-hover);
+}
+
+/* Zen-Nebula tab / sidebar navigation row */
+.nebula-tab {
+  border-radius: var(--nebula-inner-radius);
+  color: var(--text-secondary);
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.nebula-tab:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.nebula-tab[data-active="true"] {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Zen-Nebula #urlbar[open] dialog shell (15px radius, 32px blur, deep shadow) */
+.nebula-modal {
+  background: rgb(8 10 16 / 78%);
+  -webkit-backdrop-filter: var(--nebula-glass);
+  backdrop-filter: var(--nebula-glass);
+  border: 1px solid rgba(238, 240, 245, 0.12);
+  border-radius: 15px;
+  box-shadow:
+    0 20px 48px var(--nebula-color-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  animation: nebulaFadeIn 180ms var(--ease-out);
+}
+
+@keyframes nebulaFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Zen-Nebula floating statusbar pill (#statuspanel-label) */
+.nebula-status {
+  border-radius: 9px;
+  background: var(--nebula-color-glass);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+  border: 1px solid rgba(238, 240, 245, 0.1);
+  box-shadow: 0 4px 14px var(--nebula-color-shadow);
+}
+
+/* Hero floating stat card */
+.scene-stat {
+  background: var(--nebula-color-glass);
+  -webkit-backdrop-filter: var(--nebula-glass-subtle);
+  backdrop-filter: var(--nebula-glass-subtle);
+  border: 1px solid rgba(238, 240, 245, 0.12);
+  border-radius: var(--nebula-border-radius);
+  box-shadow:
+    0 12px 32px var(--nebula-color-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Primary button (unslop off-white on dark + 9px Zen-Nebula control radius) */
 .btn-primary {
   background-color: #eef0f5;
   color: #0b0d14;
-  border: 1px solid rgba(238, 240, 245, 0.9);
-  border-radius: 10px;
+  border: 1px solid rgba(238, 240, 245, 0.92);
+  border-radius: var(--nebula-inner-radius);
   font-weight: 500;
   transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
 }
@@ -108,20 +226,22 @@ body {
   transform: none;
 }
 
-/* Secondary button: raised neutral surface + hairline + subtle top highlight */
+/* Secondary button (Zen-Nebula smoked control) */
 .btn-secondary {
-  background-color: var(--surface-raised);
+  background: var(--nebula-color);
   color: var(--text-primary);
   border: 1px solid var(--border-hairline);
-  border-radius: 10px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out),
+  border-radius: var(--nebula-inner-radius);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
     transform 150ms var(--ease-out);
 }
 
 .btn-secondary:hover {
+  background: var(--nebula-color-hover);
   border-color: var(--border-hover);
-  background-color: #202533;
 }
 
 .btn-secondary:active {
@@ -131,12 +251,12 @@ body {
 /* Standard form input */
 .field-input {
   width: 100%;
-  background-color: var(--surface-raised);
+  background: rgba(0, 0, 0, 0.34);
   color: var(--text-primary);
   border: 1px solid var(--border-hairline);
-  border-radius: 10px;
+  border-radius: var(--nebula-inner-radius);
   outline: none;
-  transition: border-color 150ms var(--ease-out);
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
 }
 
 .field-input::placeholder {
@@ -145,9 +265,10 @@ body {
 
 .field-input:focus {
   border-color: var(--accent);
+  background: rgba(0, 0, 0, 0.5);
 }
 
-/* Accessible keyboard focus ring */
+/* Keyboard focus ring */
 :where(a, button, input, select, textarea):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -158,7 +279,7 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 textarea:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #1a1e28 inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #12151e inset !important;
   -webkit-text-fill-color: #eef0f5 !important;
   caret-color: #eef0f5;
   transition: background-color 9999s ease-in-out 0s;
@@ -166,6 +287,9 @@ textarea:-webkit-autofill {
 
 @media print {
   .no-print {
+    display: none !important;
+  }
+  .nebula-wallpaper {
     display: none !important;
   }
   body {

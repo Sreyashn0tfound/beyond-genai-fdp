@@ -217,7 +217,7 @@ export default function FacultyHubPage() {
       : `https://horizon.veltrex.co.in/verify/${participant?.certId ?? "NCET"}`;
 
   return (
-    <div className="min-h-screen bg-[#0b0d14] text-[#eef0f5]">
+    <div className="min-h-screen bg-transparent text-[#eef0f5]">
       <Navbar />
 
       {loadingUser ? (
@@ -283,11 +283,12 @@ export default function FacultyHubPage() {
           </div>
         </main>
       ) : (
-        /* ── FACULTY HUB ── */
-        <>
-          <section className="no-print border-b border-[#eef0f5]/[0.08] pb-12 pt-28">
-            <div className="mx-auto max-w-4xl px-6 sm:px-8">
-              <div className="flex flex-wrap items-center justify-between gap-4">
+        /* ── ZEN-NEBULA WORKSPACE LAYOUT FOR FACULTY HUB ── */
+        <div className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6">
+          <div className="grid items-start gap-6 lg:grid-cols-[248px_1fr]">
+            {/* Left Zen-Nebula Floating Sidebar */}
+            <aside className="no-print nebula-bar space-y-5 p-4 lg:sticky lg:top-20">
+              <div>
                 <div className="flex items-center gap-2 font-mono text-[12px] text-[#a3a9b8]">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
@@ -296,91 +297,93 @@ export default function FacultyHubPage() {
                   />
                   <span>
                     {config?.sessionLive
-                      ? `Session live · Day ${config.activeDay}`
-                      : `Day ${config?.activeDay ?? 1} · ${FDP_INFO.time}`}
+                      ? `Live · Day ${config.activeDay}`
+                      : `Day ${config?.activeDay ?? 1} · Standby`}
                   </span>
                 </div>
+                <p className="mt-2 text-[14px] font-medium text-[#eef0f5]">
+                  {participant.certificateName || participant.name}
+                </p>
+                <p className="text-[12px] text-[#7a8296]">
+                  {participant.department} · {participant.institution}
+                </p>
+              </div>
 
+              <a
+                href={config?.teamsUrl || "#"}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-primary flex h-10 w-full items-center justify-center gap-2 text-[13px]"
+              >
+                <Video className="h-4 w-4" strokeWidth={1.5} />
+                Join Teams
+              </a>
+
+              <div className="border-t border-[#eef0f5]/[0.08] pt-4">
+                <p className="mb-2 px-2 text-[12px] text-[#7a8296]">Workspace</p>
+                <nav className="space-y-1 text-[13px]">
+                  {[
+                    { href: "#attendance", label: "Attendance", meta: `${attendancePct}%` },
+                    { href: "#broadcasts", label: "Broadcasts", meta: String(announcements.length) },
+                    { href: "#lounge", label: "Q&A lounge", meta: String(messages.length) },
+                    { href: "#task", label: "Guided task", meta: String(mySubmissions.length) },
+                    { href: "#resources", label: "Resources", meta: `Day ${selectedDay}` },
+                    { href: "#certificate", label: "Certificate", meta: eligibleForCert ? "Ready" : "80%" },
+                  ].map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      className="nebula-tab flex h-9 items-center justify-between px-2.5"
+                    >
+                      <span>{item.label}</span>
+                      <span className="font-mono text-[11px] tabular-nums text-[#7a8296]">
+                        {item.meta}
+                      </span>
+                    </a>
+                  ))}
+                </nav>
+              </div>
+
+              <div className="border-t border-[#eef0f5]/[0.08] pt-4">
+                <p className="mb-2 px-2 text-[12px] text-[#7a8296]">Programme day</p>
+                <div className="grid grid-cols-5 gap-1">
+                  {FDP_DAYS.map((d) => (
+                    <button
+                      key={d.day}
+                      onClick={() => setSelectedDay(d.day)}
+                      data-active={selectedDay === d.day ? "true" : "false"}
+                      className="nebula-tab h-8 font-mono text-[12px] tabular-nums"
+                    >
+                      {d.day}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="border-t border-[#eef0f5]/[0.08] pt-3">
                 <button
                   onClick={handleSignOut}
-                  className="inline-flex items-center gap-2 text-[13px] text-[#a3a9b8] transition-colors hover:text-[#eef0f5]"
+                  className="nebula-tab flex h-9 w-full items-center gap-2 px-2.5 text-[13px]"
                 >
-                  <LogOut className="h-4 w-4" strokeWidth={1.5} />
+                  <LogOut className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
                   Sign out
                 </button>
               </div>
+            </aside>
 
-              <h1 className="heading-display mt-5 text-[32px] text-[#eef0f5] sm:text-[40px]">
-                Faculty hub
-              </h1>
-              <p className="mt-2 text-[14px] text-[#a3a9b8]">
-                {participant.certificateName || participant.name} · {participant.designation} ·{" "}
-                {participant.department} · {participant.institution}
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a
-                  href={config?.teamsUrl || "#"}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-primary inline-flex h-11 items-center gap-2 px-5 text-[14px]"
-                >
-                  <Video className="h-4 w-4" strokeWidth={1.5} />
-                  Join Microsoft Teams
-                </a>
-                <a
-                  href="#attendance"
-                  className="btn-secondary inline-flex h-11 items-center px-5 font-mono text-[13px] tabular-nums"
-                >
-                  Attendance {attendancePct}% ({participant.attendedDays.length}/5)
-                </a>
+            {/* Right Main Zen-Nebula Content Frame */}
+            <main className="min-w-0 space-y-16">
+              <div className="no-print surface-card p-6 sm:p-8">
+                <p className="font-mono text-[12px] text-[#7a8296]">
+                  Day {selectedDay} · {activeDayData.date} · {FDP_INFO.time}
+                </p>
+                <h1 className="heading-display mt-2 text-[28px] text-[#eef0f5] sm:text-[34px]">
+                  Faculty hub
+                </h1>
+                <p className="mt-2 text-[14px] text-[#a3a9b8]">
+                  {activeDayData.theme} — {activeDayData.speaker.name} ({activeDayData.speaker.shortOrg})
+                </p>
               </div>
-            </div>
-          </section>
-
-          {/* Quiet Sticky Section Bar */}
-          <div className="no-print sticky top-16 z-40 border-b border-[#eef0f5]/[0.08] bg-[#0b0d14]/92 backdrop-blur-md">
-            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-6 py-3 sm:px-8">
-              <div className="flex flex-wrap items-center gap-5 text-[13px] text-[#a3a9b8]">
-                <a href="#attendance" className="transition-colors hover:text-[#eef0f5]">
-                  Attendance
-                </a>
-                <a href="#broadcasts" className="transition-colors hover:text-[#eef0f5]">
-                  Broadcasts
-                </a>
-                <a href="#lounge" className="transition-colors hover:text-[#eef0f5]">
-                  Q&amp;A lounge
-                </a>
-                <a href="#task" className="transition-colors hover:text-[#eef0f5]">
-                  Guided task
-                </a>
-                <a href="#resources" className="transition-colors hover:text-[#eef0f5]">
-                  Resources
-                </a>
-                <a href="#certificate" className="transition-colors hover:text-[#eef0f5]">
-                  Certificate
-                </a>
-              </div>
-
-              <div className="flex items-center gap-1">
-                {FDP_DAYS.map((d) => (
-                  <button
-                    key={d.day}
-                    onClick={() => setSelectedDay(d.day)}
-                    className={`rounded-[6px] px-2.5 py-1 font-mono text-[12px] tabular-nums transition-colors ${
-                      selectedDay === d.day
-                        ? "bg-[#1a1e28] text-[#eef0f5]"
-                        : "text-[#7a8296] hover:text-[#eef0f5]"
-                    }`}
-                  >
-                    Day {d.day}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <main className="mx-auto max-w-4xl space-y-20 px-6 py-16 sm:px-8">
             {/* 01 Attendance */}
             <section id="attendance" className="no-print scroll-mt-36">
               <p className="font-mono text-[12px] text-[#7a8296]">01 · Daily attendance</p>
@@ -853,7 +856,8 @@ export default function FacultyHubPage() {
               </div>
             </section>
           </main>
-        </>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -22,7 +22,8 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#0b0d14] text-[#eef0f5] antialiased selection:bg-[#6a95e8]/25 selection:text-[#eef0f5]">
+      <body className="min-h-screen bg-[#0a0c12] text-[#eef0f5] antialiased selection:bg-[#6a95e8]/25 selection:text-[#eef0f5]">
+        <div className="nebula-wallpaper" aria-hidden="true" />
         {children}
       </body>
     </html>

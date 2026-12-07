@@ -45,18 +45,12 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0b0d14] text-[#eef0f5]">
+    <div className="min-h-screen bg-transparent text-[#eef0f5]">
       <Navbar onOpenRegister={() => setRegisterOpen(true)} />
 
-      {/* ── HERO SCENE (Same Saltmere composition, unslopped chrome & type) ── */}
-      <section className="relative overflow-hidden pt-16">
-        <div
-          className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-80"
-          style={{ backgroundImage: "url('/assets/hero-backdrop.jpg')" }}
-        />
+      {/* ── HERO SCENE (Zen-Nebula smoked glass + Saltmere centerpiece) ── */}
+      <section className="relative overflow-hidden pt-20">
         <div className="god-rays pointer-events-none absolute inset-0" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b0d14]/50 via-transparent to-[#0b0d14]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#0b0d14] via-[#0b0d14]/85 to-transparent" />
 
         <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-16 sm:px-8 lg:pb-24 lg:pt-24">
           <div className="grid items-center gap-12 lg:grid-cols-12">
@@ -243,7 +237,7 @@ export default function HomePage() {
                 />
               </div>
               <div className="space-y-4">
-                <div className="rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#1a1e28] p-4">
+                <div className="nebula-tile p-4">
                   <p className="text-[12px] text-[#7a8296]">Resource person</p>
                   <p className="mt-1 text-[14px] font-medium text-[#eef0f5]">
                     {FDP_DAYS[0].speaker.name}
@@ -454,7 +448,7 @@ export default function HomePage() {
                 {FDP_INFO.committee.map((m) => (
                   <div
                     key={m.role}
-                    className="rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#1a1e28] px-4 py-3.5"
+                    className="nebula-tile px-4 py-3.5"
                   >
                     <p className="text-[12px] text-[#7a8296]">{m.role}</p>
                     <p className="mt-0.5 text-[14px] font-medium text-[#eef0f5]">{m.name}</p>
@@ -515,6 +509,11 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+
+      {/* Zen-Nebula floating bottom-left statusbar pill (#statuspanel-label) */}
+      <div className="no-print nebula-status pointer-events-none fixed bottom-3 left-3 z-40 hidden px-3 py-1.5 font-mono text-[12px] tabular-nums text-[#a3a9b8] lg:block">
+        14–18 Dec 2026 · 6:00–8:00 PM IST · Online
+      </div>
 
       <RegisterModal open={registerOpen} onClose={() => setRegisterOpen(false)} />
     </div>
