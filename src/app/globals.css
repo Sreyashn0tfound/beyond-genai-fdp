@@ -3,6 +3,8 @@
 /* Ink neutral ramp + disciplined motion tokens (unslop by @heydamir, CC BY 4.0) */
 :root {
   color-scheme: dark;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --surface-deep: #07080d;
   --surface-page: #0b0d14;
   --surface-card: #11141c;
