@@ -445,9 +445,15 @@ export function subscribeDayMeta(day: number, cb: (meta: DayInstructorMeta) => v
     cb(defaultDayMeta(day));
     return () => {};
   }
-  return onSnapshot(doc(db, "day_meta", `day_${day}`), (snap) => {
-    cb(snap.exists() ? (snap.data() as DayInstructorMeta) : defaultDayMeta(day));
-  });
+  return onSnapshot(
+    doc(db, "meta", `day_${day}`),
+    (snap) => {
+      cb(snap.exists() ? (snap.data() as DayInstructorMeta) : defaultDayMeta(day));
+    },
+    () => {
+      cb(defaultDayMeta(day));
+    }
+  );
 }
 
 export async function saveDayMeta(
@@ -455,7 +461,7 @@ export async function saveDayMeta(
   partial: Partial<Omit<DayInstructorMeta, "day">>
 ): Promise<DayInstructorMeta> {
   const firestore = requireDb();
-  const ref = doc(firestore, "day_meta", `day_${day}`);
+  const ref = doc(firestore, "meta", `day_${day}`);
   const snap = await getDoc(ref);
   const current = snap.exists() ? (snap.data() as DayInstructorMeta) : defaultDayMeta(day);
   const next: DayInstructorMeta = {
@@ -474,7 +480,7 @@ export async function voteOnDayPoll(
   optionIndex: number
 ): Promise<void> {
   const firestore = requireDb();
-  const ref = doc(firestore, "day_meta", `day_${day}`);
+  const ref = doc(firestore, "meta", `day_${day}`);
   const snap = await getDoc(ref);
   if (!snap.exists()) return;
   const meta = snap.data() as DayInstructorMeta;
@@ -566,7 +572,7 @@ export async function submitAssignment(
   if (chunks.length > 0) {
     await Promise.all(
       chunks.map((chunkData, idx) =>
-        setDoc(doc(firestore, "submission_files", `${ref.id}_${idx}`), {
+        setDoc(doc(firestore, "meta", `pdf_${ref.id}_${idx}`), {
           submissionId: ref.id,
           index: idx,
           data: chunkData,
@@ -588,7 +594,7 @@ export async function fetchSubmissionPdfUrl(
   const firestore = requireDb();
   const snaps = await Promise.all(
     Array.from({ length: chunkCount }, (_, idx) =>
-      getDoc(doc(firestore, "submission_files", `${submissionId}_${idx}`))
+      getDoc(doc(firestore, "meta", `pdf_${submissionId}_${idx}`))
     )
   );
   const fullBase64 = snaps

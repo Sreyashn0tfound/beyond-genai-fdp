@@ -1,5 +1,4 @@
-import { doc, getDoc } from "firebase/firestore";
-import { db, normalizeEmail } from "@/lib/store";
+import { normalizeEmail } from "@/lib/store";
 import { verifyPassword } from "@/lib/auth.server";
 
 export type UserRole = "admin" | "instructor" | "participant";
@@ -120,16 +119,7 @@ export async function findStaffAccount(emailInput: string): Promise<StaffAccount
 
   const combined = [...getEnvStaffAccounts(), ...STATIC_STAFF_ACCOUNTS];
   const staticMatch = combined.find((a) => normalizeEmail(a.email) === email);
-  if (staticMatch) return staticMatch;
-
-  if (db) {
-    const snap = await getDoc(doc(db, "staff_accounts", email));
-    if (snap.exists()) {
-      const data = snap.data() as StaffAccount;
-      return { ...data, email };
-    }
-  }
-  return null;
+  return staticMatch ?? null;
 }
 
 export function verifyStaffPassword(inputPassword: string, account: StaffAccount): boolean {
