@@ -49,7 +49,6 @@ export default function OnboardingPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
-  const [certId, setCertId] = useState("");
 
   const [name, setName] = useState("");
   const [certificateName, setCertificateName] = useState("");
@@ -80,7 +79,6 @@ export default function OnboardingPage() {
         }
         const p = data.participant;
         setEmail(p.email);
-        setCertId(p.certId);
         if (p.name) setName(p.name);
         if (p.certificateName) setCertificateName(p.certificateName);
         if (p.phone) setPhone(p.phone);
@@ -153,7 +151,7 @@ export default function OnboardingPage() {
             <h1 className="heading-display mt-2 text-[28px] text-[#eef0f5]">{certificateName}</h1>
             <p className="mt-3 text-[14px] leading-relaxed text-[#a3a9b8]">
               You are registered for Beyond Generative AI (14–18 December 2026, 6:00–8:00 PM IST).
-              Your certificate ID is <span className="font-mono text-[#eef0f5]">{certId}</span>.
+              Open the Faculty hub to access daily sessions, announcements and attendance check-ins.
             </p>
             <Link
               href="/hub"
@@ -209,10 +207,10 @@ export default function OnboardingPage() {
 
                 <div>
                   <label className="mb-1 block text-[13px] text-[#eef0f5]">
-                    Name to appear on the e-certificate
+                    Preferred display name (with prefix)
                   </label>
                   <p className="mb-2 text-[12px] text-[#7a8296]">
-                    Include prefix such as Dr. / Prof. / Mr. / Ms. Issued exactly as entered
+                    Include prefix such as Dr. / Prof. / Mr. / Ms. for official programme records
                   </p>
                   <input
                     type="text"
@@ -420,8 +418,8 @@ export default function OnboardingPage() {
                   />
                   <span>
                     I confirm that the details provided are correct. I understand that the programme
-                    is online, the e-certificate will be issued only if I attend at least 80% of the
-                    sessions, and the joining link will be shared on my registered email ID.
+                    is online, requires at least 80% verified session attendance, and that the
+                    joining link will be shared on my registered email ID.
                   </span>
                 </label>
 

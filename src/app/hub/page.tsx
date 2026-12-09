@@ -3,37 +3,39 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { QRCodeSVG } from "qrcode.react";
 import {
   Video,
   Check,
   ThumbsUp,
   Send,
   ExternalLink,
-  Printer,
   LogOut,
-  Lock,
   Star,
+  FileText,
+  Upload,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { BrandLogo } from "@/components/BrandLogo";
-import { CredentialPassCard } from "@/components/CredentialPassCard";
 import { FDP_DAYS, FDP_INFO } from "@/lib/fdp-data";
 import {
   markAttendance,
   subscribeLiveConfig,
   subscribeAnnouncements,
   subscribeMessages,
+  subscribeDayMeta,
+  voteOnDayPoll,
   postLoungeMessage,
   upvoteMessage,
   submitAssignment,
   listSubmissions,
   submitFeedback,
+  normalizeEmail,
   type Participant,
   type LiveConfig,
   type Announcement,
   type LoungeMessage,
   type AssignmentSubmission,
+  type DayInstructorMeta,
 } from "@/lib/store";
 
 export default function FacultyHubPage() {
@@ -51,6 +53,7 @@ export default function FacultyHubPage() {
   const [submissions, setSubmissions] = useState<AssignmentSubmission[]>([]);
 
   const [selectedDay, setSelectedDay] = useState<number>(1);
+  const [dayMeta, setDayMeta] = useState<DayInstructorMeta | null>(null);
 
   // Attendance
   const [codeInput, setCodeInput] = useState("");
@@ -61,9 +64,12 @@ export default function FacultyHubPage() {
   const [msgType, setMsgType] = useState<"question" | "chat">("question");
   const [msgText, setMsgText] = useState("");
 
-  // Task
+  // Task + PDF Upload
   const [taskText, setTaskText] = useState("");
   const [taskLink, setTaskLink] = useState("");
+  const [taskPdf, setTaskPdf] = useState<File | null>(null);
+  const [taskBusy, setTaskBusy] = useState(false);
+  const [taskError, setTaskError] = useState("");
   const [taskSaved, setTaskSaved] = useState(false);
 
   // Feedback
@@ -82,13 +88,27 @@ export default function FacultyHubPage() {
 
     fetch("/api/auth/me", { cache: "no-store" })
       .then((r) => r.json())
-      .then((data: { authenticated: boolean; participant: Participant | null }) => {
-        if (data.authenticated && data.participant && !data.participant.profileCompleted) {
-          router.replace("/onboarding");
-          return;
+      .then(
+        (data: {
+          authenticated: boolean;
+          role?: "admin" | "instructor" | "participant";
+          participant: Participant | null;
+        }) => {
+          if (data.authenticated && data.role === "admin") {
+            router.replace("/admin");
+            return;
+          }
+          if (data.authenticated && data.role === "instructor") {
+            router.replace("/instructor");
+            return;
+          }
+          if (data.authenticated && data.participant && !data.participant.profileCompleted) {
+            router.replace("/onboarding");
+            return;
+          }
+          setParticipant(data.authenticated ? data.participant : null);
         }
-        setParticipant(data.authenticated ? data.participant : null);
-      })
+      )
       .catch(() => setParticipant(null))
       .finally(() => setLoadingUser(false));
 
@@ -98,6 +118,11 @@ export default function FacultyHubPage() {
       unsubMsg();
     };
   }, [router]);
+
+  useEffect(() => {
+    const unsubMeta = subscribeDayMeta(selectedDay, setDayMeta);
+    return () => unsubMeta();
+  }, [selectedDay]);
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,14 +136,28 @@ export default function FacultyHubPage() {
       });
       const data = (await res.json()) as {
         ok?: boolean;
+        role?: "admin" | "instructor" | "participant";
+        redirectTo?: string;
         participant?: Participant;
         error?: string;
       };
-      if (!res.ok || !data.participant) {
+      if (!res.ok) {
         setLoginError(data.error || "Invalid email or password.");
         return;
       }
       window.dispatchEvent(new Event("fdp-auth-change"));
+      if (data.role === "admin" || data.redirectTo === "/admin") {
+        router.push("/admin");
+        return;
+      }
+      if (data.role === "instructor" || data.redirectTo === "/instructor") {
+        router.push("/instructor");
+        return;
+      }
+      if (!data.participant) {
+        setLoginError("Invalid email or password.");
+        return;
+      }
       if (!data.participant.profileCompleted) {
         router.push("/onboarding");
         return;
@@ -170,19 +209,32 @@ export default function FacultyHubPage() {
   const handleSubmitTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!participant || !taskText.trim()) return;
-    const created = await submitAssignment({
-      participantEmail: participant.email,
-      participantName: participant.name,
-      participantInstitution: participant.institution,
-      day: selectedDay,
-      responseText: taskText.trim(),
-      linkUrl: taskLink.trim() || undefined,
-    });
-    setSubmissions((prev) => [created, ...prev]);
-    setTaskText("");
-    setTaskLink("");
-    setTaskSaved(true);
-    setTimeout(() => setTaskSaved(false), 3000);
+    setTaskError("");
+    setTaskBusy(true);
+    try {
+      const created = await submitAssignment(
+        {
+          participantEmail: participant.email,
+          participantName: participant.name,
+          participantInstitution: participant.institution,
+          day: selectedDay,
+          responseText: taskText.trim(),
+          linkUrl: taskLink.trim() || undefined,
+          maxMarks: dayMeta?.maxMarks || 10,
+        },
+        taskPdf
+      );
+      setSubmissions((prev) => [created, ...prev]);
+      setTaskText("");
+      setTaskLink("");
+      setTaskPdf(null);
+      setTaskSaved(true);
+      setTimeout(() => setTaskSaved(false), 3000);
+    } catch (err) {
+      setTaskError(err instanceof Error ? err.message : "Could not upload submission.");
+    } finally {
+      setTaskBusy(false);
+    }
   };
 
   const handleSubmitFeedback = async (e: React.FormEvent, isOverall: boolean) => {
@@ -207,15 +259,9 @@ export default function FacultyHubPage() {
   const attendancePct = participant
     ? Math.round((participant.attendedDays.length / 5) * 100)
     : 0;
-  const eligibleForCert = participant ? participant.attendedDays.length >= 4 : false;
   const mySubmissions = participant
     ? submissions.filter((s) => s.participantEmail === participant.email)
     : [];
-
-  const verifyUrl =
-    typeof window !== "undefined" && participant
-      ? `${window.location.origin}/verify/${participant.certId}`
-      : `https://horizon.veltrex.co.in/verify/${participant?.certId ?? "NCET"}`;
 
   return (
     <div className="min-h-screen bg-[#0b0d12] text-[#eef0f5]">
@@ -239,7 +285,7 @@ export default function FacultyHubPage() {
 
             <p className="mt-4 text-[14px] leading-relaxed text-[#a3a9b8]">
               Sign in with your registered email and password to join Microsoft Teams, mark daily
-              attendance, ask speaker questions and download your e-certificate.
+              attendance, ask speaker questions and submit evening reflections.
             </p>
 
             <form onSubmit={handlePasswordLogin} className="mt-6 space-y-4">
@@ -329,7 +375,6 @@ export default function FacultyHubPage() {
                     { href: "#lounge", label: "Q&A lounge", meta: String(messages.length) },
                     { href: "#task", label: "Guided task", meta: String(mySubmissions.length) },
                     { href: "#resources", label: "Resources", meta: `Day ${selectedDay}` },
-                    { href: "#certificate", label: "Certificate", meta: eligibleForCert ? "Ready" : "80%" },
                   ].map((item) => (
                     <a
                       key={item.href}
@@ -374,24 +419,17 @@ export default function FacultyHubPage() {
 
             {/* Right Main Content Frame */}
             <main className="min-w-0 space-y-14">
-              {/* Top 3-Card Crafted Summary Strip (with tilted physical NCET Credential Pass) */}
+              {/* Top 3-Card Crafted Summary Strip */}
               <div className="no-print grid gap-4 sm:grid-cols-3">
-                <div className="surface-card relative overflow-hidden p-5">
-                  <div className="relative z-10 max-w-[56%]">
-                    <p className="text-[12px] text-[#a3a9b8]">Attendance</p>
-                    <p className="mt-2 font-mono text-[28px] font-medium leading-none tabular-nums text-[#eef0f5]">
-                      {attendancePct}%
-                    </p>
-                    <p className="mt-3 font-mono text-[11px] tabular-nums text-[#4cc38a]">
-                      {participant.attendedDays.length} of 5{" "}
-                      <span className="text-[#767e91]">verified</span>
-                    </p>
-                  </div>
-                  <CredentialPassCard
-                    holderName={participant.certificateName || participant.name}
-                    certId={participant.certId}
-                    className="absolute -bottom-3 -right-3 -rotate-6"
-                  />
+                <div className="surface-card p-5">
+                  <p className="text-[12px] text-[#a3a9b8]">Attendance</p>
+                  <p className="mt-2 font-mono text-[28px] font-medium leading-none tabular-nums text-[#eef0f5]">
+                    {attendancePct}%
+                  </p>
+                  <p className="mt-3 font-mono text-[11px] tabular-nums text-[#4cc38a]">
+                    {participant.attendedDays.length} of 5{" "}
+                    <span className="text-[#767e91]">verified</span>
+                  </p>
                 </div>
 
                 <div className="surface-card p-5">
@@ -410,7 +448,7 @@ export default function FacultyHubPage() {
                     {mySubmissions.length}
                   </p>
                   <p className="mt-3 font-mono text-[11px] text-[#767e91]">
-                    {eligibleForCert ? "Certificate unlocked" : "80% unlocks cert"}
+                    5 evening reflections
                   </p>
                 </div>
               </div>
@@ -426,6 +464,57 @@ export default function FacultyHubPage() {
                   {activeDayData.theme} — {activeDayData.speaker.name} ({activeDayData.speaker.shortOrg})
                 </p>
               </div>
+
+              {/* Live Speaker Poll (if launched by instructor for selectedDay) */}
+              {dayMeta?.poll && (
+                <div className="no-print surface-card border border-[#6a95e8]/30 p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[12px] text-[#6a95e8]">
+                      {dayMeta.poll.active ? "Live speaker poll" : "Poll results"} · Day {selectedDay}
+                    </span>
+                    <span className="font-mono text-[12px] tabular-nums text-[#7a8296]">
+                      {Object.keys(dayMeta.poll.votes || {}).length} responses
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-[17px] font-medium text-[#eef0f5]">
+                    {dayMeta.poll.question}
+                  </h3>
+                  <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                    {dayMeta.poll.options.map((opt, idx) => {
+                      const votesObj = dayMeta.poll?.votes || {};
+                      const totalVotes = Object.keys(votesObj).length;
+                      const count = Object.values(votesObj).filter((v) => v === idx).length;
+                      const pct = totalVotes ? Math.round((count / totalVotes) * 100) : 0;
+                      const myVote =
+                        votesObj[normalizeEmail(participant.email)] === idx;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={!dayMeta.poll?.active}
+                          onClick={() => voteOnDayPoll(selectedDay, participant.email, idx)}
+                          className={`relative overflow-hidden rounded-[10px] border p-3.5 text-left transition-colors ${
+                            myVote
+                              ? "border-[#6a95e8] bg-[#1a1e28]"
+                              : "border-[#eef0f5]/[0.08] bg-[#12151d] hover:border-[#eef0f5]/[0.18]"
+                          }`}
+                        >
+                          <div className="relative z-10 flex items-center justify-between gap-2 text-[13px]">
+                            <span className="font-medium text-[#eef0f5]">{opt}</span>
+                            <span className="font-mono text-[12px] tabular-nums text-[#a3a9b8]">
+                              {pct}%
+                            </span>
+                          </div>
+                          <div
+                            style={{ width: `${pct}%` }}
+                            className="pointer-events-none absolute inset-y-0 left-0 bg-[#6a95e8]/12"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             {/* 01 Attendance */}
             <section id="attendance" className="no-print scroll-mt-36">
               <p className="font-mono text-[12px] text-[#7a8296]">01 · Daily attendance</p>
@@ -434,7 +523,7 @@ export default function FacultyHubPage() {
               </h2>
               <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-[#a3a9b8]">
                 Enter the 4-digit code announced during today&apos;s Teams session along with a
-                one-sentence takeaway. Attending 4 of 5 days unlocks your certificate.
+                one-sentence takeaway to record your verified attendance (minimum 4 of 5 evenings).
               </p>
 
               <div className="surface-card mt-6 p-6 sm:p-8">
@@ -608,12 +697,25 @@ export default function FacultyHubPage() {
                             <span className="rounded-[6px] border border-[#eef0f5]/[0.08] bg-[#1a1e28] px-2 py-0.5 font-mono text-[11px] text-[#a3a9b8]">
                               {m.type === "question" ? "Q&A" : "Note"}
                             </span>
+                            {m.answered && (
+                              <span className="rounded-[6px] border border-[#4cc38a]/35 bg-[#4cc38a]/10 px-2 py-0.5 font-mono text-[11px] text-[#4cc38a]">
+                                Answered
+                              </span>
+                            )}
                             <span className="text-[13px] font-medium text-[#eef0f5]">
                               {m.authorName}
                             </span>
                             <span className="text-[12px] text-[#7a8296]">{m.authorDept}</span>
                           </div>
                           <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">{m.text}</p>
+                          {m.speakerReply && (
+                            <div className="mt-2.5 rounded-[8px] border border-[#6a95e8]/30 bg-[#6a95e8]/10 px-3.5 py-2.5 text-[13px]">
+                              <p className="font-mono text-[11px] text-[#6a95e8]">
+                                Speaker reply · {m.speakerReplyAuthor || activeDayData.speaker.name}
+                              </p>
+                              <p className="mt-1 text-[#eef0f5]">{m.speakerReply}</p>
+                            </div>
+                          )}
                         </div>
                         <button
                           onClick={() => upvoteMessage(m.id)}
@@ -639,42 +741,80 @@ export default function FacultyHubPage() {
               </h2>
 
               <div className="surface-card mt-6 p-6 sm:p-8">
-                <p className="rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#1a1e28] p-4 text-[14px] leading-relaxed text-[#eef0f5]">
-                  {activeDayData.assignmentPrompt}
-                </p>
+                <div className="rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#1a1e28] p-4">
+                  <div className="mb-1.5 flex items-center justify-between font-mono text-[12px] tabular-nums text-[#7a8296]">
+                    <span className="text-[#6a95e8]">Day {selectedDay} assignment</span>
+                    <span>Max {dayMeta?.maxMarks ?? 10} marks</span>
+                  </div>
+                  <p className="text-[14px] leading-relaxed text-[#eef0f5]">
+                    {dayMeta?.customPrompt || activeDayData.assignmentPrompt}
+                  </p>
+                </div>
 
                 <form onSubmit={handleSubmitTask} className="mt-6 space-y-4">
                   <div>
                     <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">
-                      Response or workflow outline
+                      Response or report summary
                     </label>
                     <textarea
-                      rows={5}
+                      rows={4}
                       required
                       value={taskText}
                       onChange={(e) => setTaskText(e.target.value)}
-                      placeholder="Write your reflection, RAG design, agent workflow or checklist"
+                      placeholder="Summarise your workflow, reflection or findings"
                       className="field-input p-3.5 text-[14px]"
                     />
                   </div>
-                  <div>
-                    <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">
-                      Supporting link (optional)
-                    </label>
-                    <input
-                      type="url"
-                      value={taskLink}
-                      onChange={(e) => setTaskLink(e.target.value)}
-                      placeholder="https://colab.research.google.com/..."
-                      className="field-input h-11 px-3.5 text-[14px]"
-                    />
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">
+                        Upload PDF report (optional, max 3.5 MB)
+                      </label>
+                      <label className="btn-secondary flex h-11 cursor-pointer items-center justify-between gap-2 px-3.5 text-[13px]">
+                        <span className="flex items-center gap-2 truncate">
+                          <Upload className="h-4 w-4 shrink-0 text-[#6a95e8]" strokeWidth={1.5} />
+                          <span className="truncate">
+                            {taskPdf
+                              ? `${taskPdf.name} (${Math.max(1, Math.round(taskPdf.size / 1024))} KB)`
+                              : "Choose PDF file (.pdf)"}
+                          </span>
+                        </span>
+                        <input
+                          type="file"
+                          accept="application/pdf,.pdf"
+                          onChange={(e) => setTaskPdf(e.target.files?.[0] || null)}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-[13px] text-[#a3a9b8]">
+                        Supporting Colab / Drive link (optional)
+                      </label>
+                      <input
+                        type="url"
+                        value={taskLink}
+                        onChange={(e) => setTaskLink(e.target.value)}
+                        placeholder="https://colab.research.google.com/..."
+                        className="field-input h-11 px-3.5 text-[14px]"
+                      />
+                    </div>
                   </div>
+
+                  {taskError && <p className="text-[13px] text-[#e5484d]">{taskError}</p>}
+
                   <div className="flex items-center gap-4">
-                    <button type="submit" className="btn-primary h-10 px-5 text-[13px]">
-                      Submit Day {selectedDay} task
+                    <button
+                      type="submit"
+                      disabled={taskBusy}
+                      className="btn-primary h-10 px-5 text-[13px]"
+                    >
+                      {taskBusy ? "Uploading submission..." : `Submit Day ${selectedDay} task`}
                     </button>
                     {taskSaved && (
-                      <span className="text-[13px] text-[#4cc38a]">Saved for review</span>
+                      <span className="text-[13px] text-[#4cc38a]">Submitted for evaluation</span>
                     )}
                   </div>
                 </form>
@@ -690,16 +830,31 @@ export default function FacultyHubPage() {
                           key={s.id}
                           className="rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#1a1e28] p-4"
                         >
-                          <div className="flex items-center justify-between font-mono text-[12px]">
-                            <span className="text-[#6a95e8]">Day {s.day}</span>
-                            <span className="text-[#7a8296]">{s.status}</span>
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[12px]">
+                            <div className="flex items-center gap-2.5">
+                              <span className="text-[#6a95e8]">Day {s.day}</span>
+                              {s.pdfName && (
+                                <span className="inline-flex items-center gap-1 text-[#a3a9b8]">
+                                  <FileText className="h-3.5 w-3.5 text-[#6a95e8]" strokeWidth={1.5} />
+                                  {s.pdfName}
+                                </span>
+                              )}
+                            </div>
+                            {s.marks !== undefined ? (
+                              <span className="rounded-[6px] border border-[#4cc38a]/40 bg-[#4cc38a]/10 px-2.5 py-0.5 text-[#4cc38a]">
+                                Marks: {s.marks} / {s.maxMarks || 10}
+                              </span>
+                            ) : (
+                              <span className="text-[#7a8296]">{s.status}</span>
+                            )}
                           </div>
                           <p className="mt-2 text-[13px] leading-relaxed text-[#a3a9b8]">
                             {s.responseText}
                           </p>
                           {s.reviewerNote && (
                             <p className="mt-2 text-[12px] text-[#4cc38a]">
-                              Note: {s.reviewerNote}
+                              {s.gradedBy ? `${s.gradedBy}: ` : "Remarks: "}
+                              {s.reviewerNote}
                             </p>
                           )}
                         </div>
@@ -711,7 +866,7 @@ export default function FacultyHubPage() {
             </section>
 
             {/* 05 Resources & Feedback */}
-            <section id="resources" className="no-print scroll-mt-36">
+            <section id="resources" className="no-print scroll-mt-36 pb-10">
               <p className="font-mono text-[12px] text-[#7a8296]">05 · Study vault and feedback</p>
               <h2 className="heading-display mt-2 text-[28px] text-[#eef0f5]">
                 References and session evaluation
@@ -723,6 +878,23 @@ export default function FacultyHubPage() {
                     Day {selectedDay} references
                   </p>
                   <div className="mt-4 space-y-3">
+                    {(dayMeta?.extraResources || []).map((r) => (
+                      <a
+                        key={r.id}
+                        href={r.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-center justify-between rounded-[10px] border border-[#6a95e8]/35 bg-[#1a1e28] p-4 transition-colors hover:border-[#6a95e8]"
+                      >
+                        <div>
+                          <p className="text-[14px] font-medium text-[#eef0f5]">{r.title}</p>
+                          <p className="mt-0.5 font-mono text-[11px] text-[#6a95e8]">
+                            {r.type} · Shared by {r.addedBy}
+                          </p>
+                        </div>
+                        <ExternalLink className="h-4 w-4 text-[#6a95e8]" strokeWidth={1.5} />
+                      </a>
+                    ))}
                     {activeDayData.resources.map((r) => (
                       <a
                         key={r.title}
@@ -789,112 +961,6 @@ export default function FacultyHubPage() {
                     {fbSaved && <p className="text-[13px] text-[#4cc38a]">Feedback saved</p>}
                   </form>
                 </div>
-              </div>
-            </section>
-
-            {/* 06 Certificate */}
-            <section id="certificate" className="scroll-mt-36 pb-10">
-              <p className="no-print font-mono text-[12px] text-[#7a8296]">
-                06 · Verified credential
-              </p>
-              <h2 className="no-print heading-display mt-2 text-[28px] text-[#eef0f5]">
-                NCET e-certificate
-              </h2>
-
-              {!eligibleForCert && (
-                <div className="no-print mt-5 flex items-center gap-3 rounded-[10px] border border-[#eef0f5]/[0.08] bg-[#11141c] p-4 text-[13px] text-[#a3a9b8]">
-                  <Lock className="h-4 w-4 shrink-0 text-[#7a8296]" strokeWidth={1.5} />
-                  <span className="tabular-nums">
-                    Unlocks at 80% attendance (4 of 5 days). Current status:{" "}
-                    {participant.attendedDays.length}/5 days.
-                  </span>
-                </div>
-              )}
-
-              <div className="relative mt-6 overflow-hidden rounded-[16px] border border-[#eef0f5]/[0.12] bg-[#07080d] p-8 sm:p-12">
-                <div className="relative border border-[#eef0f5]/[0.1] p-6 sm:p-10">
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <BrandLogo size={26} className="text-[#eef0f5]" />
-                      <div>
-                        <p className="text-[13px] font-medium text-[#eef0f5]">
-                          Nagarjuna College of Engineering and Technology, Bengaluru
-                        </p>
-                        <p className="text-[12px] text-[#a3a9b8]">
-                          Department of Computer Science and Engineering (AI &amp; ML)
-                        </p>
-                      </div>
-                    </div>
-                    <span className="font-mono text-[12px] tabular-nums text-[#a3a9b8]">
-                      {participant.certId}
-                    </span>
-                  </div>
-
-                  <div className="my-12 text-center">
-                    <p className="font-mono text-[12px] text-[#7a8296]">
-                      Certificate of participation
-                    </p>
-                    <h3 className="heading-display mt-4 text-[36px] text-[#eef0f5] sm:text-[44px]">
-                      {participant.certificateName || participant.name}
-                    </h3>
-                    <p className="mt-2 text-[14px] text-[#a3a9b8]">
-                      {participant.designation}, {participant.department} ·{" "}
-                      {participant.institution}
-                    </p>
-                    <p className="mx-auto mt-6 max-w-2xl text-[14px] leading-relaxed text-[#a3a9b8]">
-                      has actively participated in the Five-Day Online Faculty Development
-                      Programme on{" "}
-                      <span className="font-medium text-[#eef0f5]">
-                        Beyond Generative AI: Exploring Agentic AI, Intelligent Systems and
-                        Emerging Technologies
-                      </span>{" "}
-                      held from <span className="font-medium text-[#eef0f5]">14 to 18 December 2026</span>{" "}
-                      with verified attendance of{" "}
-                      <span className="font-mono tabular-nums text-[#eef0f5]">{attendancePct}%</span>.
-                    </p>
-                  </div>
-
-                  <div className="mt-10 flex flex-wrap items-end justify-between gap-6 border-t border-[#eef0f5]/[0.08] pt-6">
-                    <div className="grid grid-cols-3 gap-6 text-left text-[13px]">
-                      <div>
-                        <p className="font-medium text-[#eef0f5]">Prof. Vijayakala</p>
-                        <p className="text-[12px] text-[#7a8296]">FDP Coordinator</p>
-                      </div>
-                      <div>
-                        <p className="font-medium text-[#eef0f5]">Dr. Rashmi P Karchi</p>
-                        <p className="text-[12px] text-[#7a8296]">Chairperson · HoD</p>
-                      </div>
-                      <div>
-                        <p className="font-medium text-[#eef0f5]">Dr. Thippeswamy</p>
-                        <p className="text-[12px] text-[#7a8296]">Patron · Principal</p>
-                      </div>
-                    </div>
-
-                    <div className="rounded-[8px] bg-white p-2">
-                      <QRCodeSVG value={verifyUrl} size={64} />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="no-print mt-6 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  onClick={() => window.print()}
-                  disabled={!eligibleForCert}
-                  className="btn-primary inline-flex h-10 items-center gap-2 px-5 text-[13px]"
-                >
-                  <Printer className="h-4 w-4" strokeWidth={1.5} />
-                  {eligibleForCert
-                    ? "Download or print e-certificate"
-                    : "Reach 80% attendance to download"}
-                </button>
-                <Link
-                  href={`/verify/${participant.certId}`}
-                  className="btn-secondary inline-flex h-10 items-center gap-2 px-5 text-[13px] font-medium"
-                >
-                  Public verification page
-                  <ExternalLink className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
-                </Link>
               </div>
             </section>
           </main>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db, generateCertId, normalizeEmail, type Participant } from "@/lib/store";
 import { hashPassword, setSessionCookie } from "@/lib/auth.server";
+import { findStaffAccount } from "@/lib/accounts.server";
 
 export async function POST(req: Request) {
   try {
@@ -20,6 +21,14 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Password must be at least 6 characters." },
         { status: 400 }
+      );
+    }
+
+    const existingStaff = await findStaffAccount(email);
+    if (existingStaff) {
+      return NextResponse.json(
+        { error: "This email belongs to an official coordinator or instructor account. Please sign in instead." },
+        { status: 409 }
       );
     }
 

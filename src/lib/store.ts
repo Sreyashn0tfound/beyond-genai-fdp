@@ -101,6 +101,8 @@ export interface LoungeMessage {
   text: string;
   upvotes: number;
   answered?: boolean;
+  speakerReply?: string;
+  speakerReplyAuthor?: string;
   createdAt: string;
 }
 
@@ -112,9 +114,44 @@ export interface AssignmentSubmission {
   day: number;
   responseText: string;
   linkUrl?: string;
+  pdfName?: string;
+  pdfSizeBytes?: number;
+  pdfChunkCount?: number;
+  marks?: number;
+  maxMarks?: number;
+  gradedBy?: string;
+  gradedAt?: string;
   status: "submitted" | "reviewed";
   reviewerNote?: string;
   createdAt: string;
+}
+
+export interface InstructorResource {
+  id: string;
+  title: string;
+  type: "Slides" | "Colab" | "GitHub" | "Paper" | "Tool" | "Dataset";
+  url: string;
+  addedBy: string;
+  createdAt: string;
+}
+
+export interface LivePoll {
+  id: string;
+  question: string;
+  options: string[];
+  active: boolean;
+  /** normalized email -> option index */
+  votes: Record<string, number>;
+  createdAt: string;
+}
+
+export interface DayInstructorMeta {
+  day: number;
+  customPrompt?: string;
+  maxMarks: number;
+  extraResources: InstructorResource[];
+  poll?: LivePoll | null;
+  updatedAt: string;
 }
 
 export interface FeedbackEntry {
@@ -373,19 +410,196 @@ export async function upvoteMessage(id: string): Promise<void> {
   }
 }
 
-// ── Practical Submissions ─────────────────────────────────────────────────────
+export async function toggleMessageAnswered(id: string, answered: boolean): Promise<void> {
+  const firestore = requireDb();
+  await updateDoc(doc(firestore, "messages", id), { answered });
+}
+
+export async function replyToLoungeMessage(
+  id: string,
+  replyText: string,
+  speakerName: string
+): Promise<void> {
+  const firestore = requireDb();
+  await updateDoc(doc(firestore, "messages", id), {
+    answered: true,
+    speakerReply: replyText.trim(),
+    speakerReplyAuthor: speakerName,
+  });
+}
+
+// ── Per-Day Instructor Config (Custom Prompt, Max Marks, Slides/Links, Live Poll) ──
+
+function defaultDayMeta(day: number): DayInstructorMeta {
+  return {
+    day,
+    maxMarks: 10,
+    extraResources: [],
+    poll: null,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function subscribeDayMeta(day: number, cb: (meta: DayInstructorMeta) => void): () => void {
+  if (!db) {
+    cb(defaultDayMeta(day));
+    return () => {};
+  }
+  return onSnapshot(doc(db, "day_meta", `day_${day}`), (snap) => {
+    cb(snap.exists() ? (snap.data() as DayInstructorMeta) : defaultDayMeta(day));
+  });
+}
+
+export async function saveDayMeta(
+  day: number,
+  partial: Partial<Omit<DayInstructorMeta, "day">>
+): Promise<DayInstructorMeta> {
+  const firestore = requireDb();
+  const ref = doc(firestore, "day_meta", `day_${day}`);
+  const snap = await getDoc(ref);
+  const current = snap.exists() ? (snap.data() as DayInstructorMeta) : defaultDayMeta(day);
+  const next: DayInstructorMeta = {
+    ...current,
+    ...partial,
+    day,
+    updatedAt: new Date().toISOString(),
+  };
+  await setDoc(ref, next);
+  return next;
+}
+
+export async function voteOnDayPoll(
+  day: number,
+  participantEmail: string,
+  optionIndex: number
+): Promise<void> {
+  const firestore = requireDb();
+  const ref = doc(firestore, "day_meta", `day_${day}`);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return;
+  const meta = snap.data() as DayInstructorMeta;
+  if (!meta.poll || !meta.poll.active) return;
+  const key = normalizeEmail(participantEmail);
+  const updatedPoll: LivePoll = {
+    ...meta.poll,
+    votes: {
+      ...(meta.poll.votes || {}),
+      [key]: optionIndex,
+    },
+  };
+  await updateDoc(ref, {
+    poll: updatedPoll,
+    updatedAt: new Date().toISOString(),
+  });
+}
+
+// ── Practical Submissions (with On-Demand Chunked PDF Storage & Marks) ────────
+
+const MAX_PDF_BYTES = 3.5 * 1024 * 1024; // 3.5 MB
+const CHUNK_CHAR_SIZE = 650_000; // ~650 KB base64 per Firestore doc (well under 1 MB limit)
+
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + step));
+  }
+  return btoa(binary);
+}
+
+function base64ToUint8Array(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    out[i] = binary.charCodeAt(i);
+  }
+  return out;
+}
 
 export async function submitAssignment(
-  data: Omit<AssignmentSubmission, "id" | "status" | "createdAt">
+  data: Omit<AssignmentSubmission, "id" | "status" | "createdAt">,
+  pdfFile?: File | null
 ): Promise<AssignmentSubmission> {
   const firestore = requireDb();
-  const payload: Omit<AssignmentSubmission, "id"> = {
-    ...data,
+
+  let pdfMeta: Pick<AssignmentSubmission, "pdfName" | "pdfSizeBytes" | "pdfChunkCount"> = {};
+  let chunks: string[] = [];
+
+  if (pdfFile) {
+    if (pdfFile.type !== "application/pdf" && !pdfFile.name.toLowerCase().endsWith(".pdf")) {
+      throw new Error("Only PDF files (.pdf) are supported.");
+    }
+    if (pdfFile.size > MAX_PDF_BYTES) {
+      throw new Error("PDF size must be 3.5 MB or smaller. Compress it or attach a Drive/Colab link.");
+    }
+    const buf = await pdfFile.arrayBuffer();
+    const b64 = arrayBufferToBase64(buf);
+    for (let offset = 0; offset < b64.length; offset += CHUNK_CHAR_SIZE) {
+      chunks.push(b64.slice(offset, offset + CHUNK_CHAR_SIZE));
+    }
+    pdfMeta = {
+      pdfName: pdfFile.name,
+      pdfSizeBytes: pdfFile.size,
+      pdfChunkCount: chunks.length,
+    };
+  }
+
+  // Strip undefined fields cleanly for Firestore
+  const cleanPayload: Record<string, unknown> = {
+    participantEmail: data.participantEmail,
+    participantName: data.participantName,
+    participantInstitution: data.participantInstitution,
+    day: data.day,
+    responseText: data.responseText,
     status: "submitted",
     createdAt: new Date().toISOString(),
   };
-  const ref = await addDoc(collection(firestore, "submissions"), payload);
-  return { id: ref.id, ...payload };
+  if (data.linkUrl) cleanPayload.linkUrl = data.linkUrl;
+  if (data.maxMarks) cleanPayload.maxMarks = data.maxMarks;
+  if (pdfMeta.pdfName) cleanPayload.pdfName = pdfMeta.pdfName;
+  if (pdfMeta.pdfSizeBytes !== undefined) cleanPayload.pdfSizeBytes = pdfMeta.pdfSizeBytes;
+  if (pdfMeta.pdfChunkCount !== undefined) cleanPayload.pdfChunkCount = pdfMeta.pdfChunkCount;
+
+  const ref = await addDoc(collection(firestore, "submissions"), cleanPayload);
+
+  if (chunks.length > 0) {
+    await Promise.all(
+      chunks.map((chunkData, idx) =>
+        setDoc(doc(firestore, "submission_files", `${ref.id}_${idx}`), {
+          submissionId: ref.id,
+          index: idx,
+          data: chunkData,
+        })
+      )
+    );
+  }
+
+  return {
+    id: ref.id,
+    ...(cleanPayload as Omit<AssignmentSubmission, "id">),
+  };
+}
+
+export async function fetchSubmissionPdfUrl(
+  submissionId: string,
+  chunkCount: number
+): Promise<string> {
+  const firestore = requireDb();
+  const snaps = await Promise.all(
+    Array.from({ length: chunkCount }, (_, idx) =>
+      getDoc(doc(firestore, "submission_files", `${submissionId}_${idx}`))
+    )
+  );
+  const fullBase64 = snaps
+    .map((s) => (s.exists() ? ((s.data() as { data?: string }).data ?? "") : ""))
+    .join("");
+  if (!fullBase64) {
+    throw new Error("PDF data not found for this submission.");
+  }
+  const bytes = base64ToUint8Array(fullBase64);
+  const blob = new Blob([bytes.buffer as ArrayBuffer], { type: "application/pdf" });
+  return URL.createObjectURL(blob);
 }
 
 export async function listSubmissions(): Promise<AssignmentSubmission[]> {
@@ -403,6 +617,21 @@ export async function reviewSubmission(id: string, note: string): Promise<void> 
   await updateDoc(doc(firestore, "submissions", id), {
     status: "reviewed",
     reviewerNote: note,
+  });
+}
+
+export async function gradeSubmission(
+  id: string,
+  params: { marks: number; maxMarks: number; note: string; gradedBy: string }
+): Promise<void> {
+  const firestore = requireDb();
+  await updateDoc(doc(firestore, "submissions", id), {
+    status: "reviewed",
+    marks: params.marks,
+    maxMarks: params.maxMarks,
+    reviewerNote: params.note.trim(),
+    gradedBy: params.gradedBy,
+    gradedAt: new Date().toISOString(),
   });
 }
 

@@ -13,7 +13,11 @@ interface NavbarProps {
 export function Navbar({ onOpenRegister }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [signedInUser, setSignedInUser] = useState<{ name: string; email: string } | null>(null);
+  const [signedInUser, setSignedInUser] = useState<{
+    name: string;
+    email: string;
+    role: "admin" | "instructor" | "participant";
+  } | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
 
   const checkSession = async () => {
@@ -22,9 +26,25 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
       if (res.ok) {
         const data = (await res.json()) as {
           authenticated: boolean;
+          role?: "admin" | "instructor" | "participant" | null;
           participant: { name: string; email: string } | null;
+          staff?: { name: string; email: string } | null;
         };
-        setSignedInUser(data.authenticated ? data.participant : null);
+        if (data.authenticated && (data.role === "admin" || data.role === "instructor") && data.staff) {
+          setSignedInUser({
+            name: data.staff.name,
+            email: data.staff.email,
+            role: data.role,
+          });
+        } else if (data.authenticated && data.participant) {
+          setSignedInUser({
+            name: data.participant.name,
+            email: data.participant.email,
+            role: "participant",
+          });
+        } else {
+          setSignedInUser(null);
+        }
       }
     } catch {
       setSignedInUser(null);
@@ -48,13 +68,19 @@ export function Navbar({ onOpenRegister }: NavbarProps) {
     router.refresh();
   };
 
+  const workspaceLink =
+    signedInUser?.role === "admin"
+      ? { href: "/admin", label: "Admin console" }
+      : signedInUser?.role === "instructor"
+      ? { href: "/instructor", label: "Instructor portal" }
+      : { href: "/hub", label: "Faculty hub" };
+
   const links = [
     { href: "/", label: "Overview" },
     { href: "/#schedule", label: "Schedule" },
     { href: "/#speakers", label: "Speakers" },
-    { href: "/hub", label: "Faculty hub" },
-    { href: "/poster", label: "Poster" },
-    { href: "/admin", label: "Admin" },
+    workspaceLink,
+    { href: "/poster", label: "Brochure" },
   ];
 
   return (

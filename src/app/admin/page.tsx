@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, RefreshCw, Printer, Upload, Mail } from "lucide-react";
+import { Download, RefreshCw, Printer, Upload, Mail, FileText } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { FDP_DAYS, FDP_INFO } from "@/lib/fdp-data";
 import {
@@ -11,6 +11,7 @@ import {
   listSubmissions,
   listFeedback,
   reviewSubmission,
+  fetchSubmissionPdfUrl,
   applyTeamsCsvAttendance,
   isFirebaseConfigured,
   type LiveConfig,
@@ -19,11 +20,12 @@ import {
   type FeedbackEntry,
 } from "@/lib/store";
 
-const ADMIN_PASSCODE = process.env.NEXT_PUBLIC_ADMIN_PASSCODE || "admin@123";
-
 export default function AdminPage() {
+  const [checkingAuth, setCheckingAuth] = useState(true);
   const [authed, setAuthed] = useState(false);
-  const [passInput, setPassInput] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState("");
 
   const [config, setConfig] = useState<LiveConfig | null>(null);
@@ -55,16 +57,48 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data: { authenticated: boolean; role?: string | null }) => {
+        if (data.authenticated && data.role === "admin") {
+          setAuthed(true);
+        } else {
+          setAuthed(false);
+        }
+      })
+      .catch(() => setAuthed(false))
+      .finally(() => setCheckingAuth(false));
+  }, []);
+
+  useEffect(() => {
     if (authed) loadAll();
   }, [authed]);
 
-  const handleAuth = (e: React.FormEvent) => {
+  const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passInput.trim() === ADMIN_PASSCODE) {
+    setAuthError("");
+    setAuthBusy(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: adminEmail.trim(), password: adminPassword }),
+      });
+      const data = (await res.json()) as { ok?: boolean; role?: string; error?: string };
+      if (!res.ok) {
+        setAuthError(data.error || "Invalid credentials.");
+        return;
+      }
+      if (data.role !== "admin") {
+        setAuthError("This account does not have coordinator admin access.");
+        return;
+      }
+      window.dispatchEvent(new Event("fdp-auth-change"));
       setAuthed(true);
-      setAuthError("");
-    } else {
-      setAuthError("Incorrect coordinator passcode.");
+    } catch {
+      setAuthError("Network error while signing in.");
+    } finally {
+      setAuthBusy(false);
     }
   };
 
@@ -88,7 +122,6 @@ export default function AdminPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          passcode: passInput.trim() || ADMIN_PASSCODE,
           title: annTitle.trim(),
           body: annBody.trim(),
           day: config.activeDay,
@@ -150,9 +183,8 @@ export default function AdminPage() {
 
   const exportCsv = () => {
     const header = [
-      "Cert ID",
       "Full Name",
-      "Certificate Name",
+      "Display Name",
       "Email",
       "Mobile",
       "Designation",
@@ -165,12 +197,11 @@ export default function AdminPage() {
       "Heard Via",
       "Days Attended",
       "Attendance %",
-      "Certificate Eligible",
+      "80% Met",
     ];
     const rows = participants.map((p) => {
       const pct = Math.round((p.attendedDays.length / 5) * 100);
       return [
-        p.certId,
         `"${p.name || ""}"`,
         `"${p.certificateName || p.name || ""}"`,
         p.email,
@@ -207,26 +238,43 @@ export default function AdminPage() {
       <Navbar />
 
       <main className="mx-auto max-w-5xl px-6 pb-24 pt-28 sm:px-8">
-        {!authed ? (
+        {checkingAuth ? (
+          <div className="py-24 text-center font-mono text-[13px] text-[#7a8296]">
+            Verifying coordinator session
+          </div>
+        ) : !authed ? (
           <div className="mx-auto max-w-md pt-12">
             <div className="surface-card p-8">
               <p className="font-mono text-[12px] text-[#7a8296]">Coordinator console</p>
-              <h1 className="heading-display mt-2 text-[28px] text-[#eef0f5]">Admin access</h1>
+              <h1 className="heading-display mt-2 text-[28px] text-[#eef0f5]">Admin sign in</h1>
               <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">
-                Authorised FDP coordinators only. Enter your coordinator passcode to manage live
+                Sign in with your authorised coordinator email and password to manage live
                 sessions, attendance codes and broadcasts.
               </p>
               <form onSubmit={handleAuth} className="mt-6 space-y-4">
                 <input
+                  type="email"
+                  required
+                  value={adminEmail}
+                  onChange={(e) => setAdminEmail(e.target.value)}
+                  placeholder="Coordinator email"
+                  className="field-input h-11 px-3.5 text-[14px]"
+                />
+                <input
                   type="password"
-                  value={passInput}
-                  onChange={(e) => setPassInput(e.target.value)}
-                  placeholder="Coordinator passcode"
+                  required
+                  value={adminPassword}
+                  onChange={(e) => setAdminPassword(e.target.value)}
+                  placeholder="Password"
                   className="field-input h-11 px-3.5 text-[14px]"
                 />
                 {authError && <p className="text-[13px] text-[#e5484d]">{authError}</p>}
-                <button type="submit" className="btn-primary h-11 w-full text-[14px]">
-                  Continue
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="btn-primary h-11 w-full text-[14px]"
+                >
+                  {authBusy ? "Signing in" : "Sign in"}
                 </button>
               </form>
             </div>
@@ -266,7 +314,7 @@ export default function AdminPage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 { label: "Registered faculty", value: String(participants.length) },
-                { label: "Certificate eligible", value: String(eligibleCount) },
+                { label: "80%+ attendance", value: String(eligibleCount) },
                 { label: "Task submissions", value: String(submissions.length) },
                 { label: "Average rating", value: `${avgRating} / 5` },
               ].map((kpi) => (
@@ -494,15 +542,14 @@ export default function AdminPage() {
                       <tr>
                         <th className="py-3 pr-4 font-normal">Participant</th>
                         <th className="py-3 pr-4 font-normal">Institution / Dept</th>
-                        <th className="py-3 pr-4 font-normal">Certificate ID</th>
                         <th className="py-3 pr-4 text-right font-normal">Attendance</th>
-                        <th className="py-3 text-right font-normal">Status</th>
+                        <th className="py-3 text-right font-normal">80% Target</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#eef0f5]/[0.06] text-[#a3a9b8]">
                       {participants.length === 0 ? (
                         <tr>
-                          <td colSpan={5} className="py-10 text-center text-[#7a8296]">
+                          <td colSpan={4} className="py-10 text-center text-[#7a8296]">
                             No registrations yet.
                           </td>
                         </tr>
@@ -523,9 +570,6 @@ export default function AdminPage() {
                                   {p.designation} · {p.department}
                                 </p>
                               </td>
-                              <td className="py-3.5 pr-4 font-mono text-[12px] tabular-nums text-[#a3a9b8]">
-                                {p.certId}
-                              </td>
                               <td className="py-3.5 pr-4 text-right font-mono tabular-nums text-[#eef0f5]">
                                 {p.attendedDays.length}/5 ({pct}%)
                               </td>
@@ -537,7 +581,7 @@ export default function AdminPage() {
                                       : "text-[#7a8296]"
                                   }
                                 >
-                                  {p.attendedDays.length >= 4 ? "Eligible" : "In progress"}
+                                  {p.attendedDays.length >= 4 ? "80% met" : "In progress"}
                                 </span>
                               </td>
                             </tr>
@@ -570,22 +614,48 @@ export default function AdminPage() {
                         className="flex flex-wrap items-start justify-between gap-4 py-5 first:pt-0 last:pb-0"
                       >
                         <div className="max-w-2xl">
-                          <p className="font-mono text-[12px] text-[#7a8296]">
-                            Day {s.day} · {s.participantName} ({s.participantInstitution})
-                          </p>
+                          <div className="flex flex-wrap items-center gap-2 font-mono text-[12px] text-[#7a8296]">
+                            <span>
+                              Day {s.day} · {s.participantName} ({s.participantInstitution})
+                            </span>
+                            {s.marks !== undefined && (
+                              <span className="rounded-[6px] border border-[#4cc38a]/40 bg-[#4cc38a]/10 px-2 py-0.5 text-[11px] text-[#4cc38a]">
+                                {s.marks} / {s.maxMarks || 10}
+                              </span>
+                            )}
+                          </div>
                           <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">
                             {s.responseText}
                           </p>
-                          {s.linkUrl && (
-                            <a
-                              href={s.linkUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="mt-2 inline-block font-mono text-[12px] text-[#6a95e8] underline"
-                            >
-                              {s.linkUrl}
-                            </a>
-                          )}
+                          <div className="mt-2 flex flex-wrap items-center gap-3">
+                            {s.pdfName && s.pdfChunkCount ? (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    const url = await fetchSubmissionPdfUrl(s.id, s.pdfChunkCount!);
+                                    window.open(url, "_blank");
+                                  } catch {
+                                    alert("Could not open PDF.");
+                                  }
+                                }}
+                                className="btn-secondary inline-flex h-8 items-center gap-1.5 px-3 font-mono text-[12px]"
+                              >
+                                <FileText className="h-3.5 w-3.5 text-[#6a95e8]" strokeWidth={1.5} />
+                                {s.pdfName}
+                              </button>
+                            ) : null}
+                            {s.linkUrl && (
+                              <a
+                                href={s.linkUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-block font-mono text-[12px] text-[#6a95e8] underline"
+                              >
+                                {s.linkUrl}
+                              </a>
+                            )}
+                          </div>
                         </div>
                         <button
                           onClick={async () => {

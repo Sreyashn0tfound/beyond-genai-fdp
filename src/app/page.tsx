@@ -16,7 +16,7 @@ const ARTIFACT_PINS: Record<string, ArtifactPin[]> = {
     { label: "14–18 Dec · 6–8 PM", anchorX: 34, anchorY: 27, tagX: 16, tagY: 16, accent: true },
     { label: "Dr. Kumaran U.", anchorX: 66, anchorY: 32, tagX: 84, tagY: 20 },
     { label: "Multimodal & SLMs", anchorX: 30, anchorY: 56, tagX: 15, tagY: 66 },
-    { label: "80% verified e-cert", anchorX: 68, anchorY: 74, tagX: 84, tagY: 82 },
+    { label: "5 live evening sessions", anchorX: 68, anchorY: 74, tagX: 84, tagY: 82 },
   ],
   astrolabe: [
     { label: "Day 2 · Research AI", anchorX: 36, anchorY: 26, tagX: 16, tagY: 16, accent: true },
@@ -183,7 +183,7 @@ export default function HomePage() {
             <span>Accenture</span>
             <span>Akamai Technologies</span>
             <span>BIT Bengaluru</span>
-            <span>School of Computing</span>
+            <span>Amrita Bengaluru</span>
             <span className="text-[#eef0f5]">NCET AIML</span>
           </div>
         </div>
@@ -212,11 +212,11 @@ export default function HomePage() {
           <div>
             <ShieldCheck className="h-4 w-4 text-[#767e91]" strokeWidth={1.5} />
             <h3 className="mt-4 text-[18px] font-medium tabular-nums text-[#eef0f5]">
-              80% verified e-certificate
+              80% verified attendance
             </h3>
             <p className="mt-2 text-[14px] leading-relaxed text-[#a3a9b8]">
-              Daily check-ins are cross-verified against Microsoft Teams attendance exports. Attend
-              at least 4 of 5 evenings to download your QR-verifiable certificate.
+              Daily check-ins in the Faculty hub are cross-verified against Microsoft Teams
+              attendance exports across at least 4 of the 5 live evening sessions.
             </p>
           </div>
         </div>
@@ -470,8 +470,8 @@ export default function HomePage() {
               </h3>
               <p className="mt-4 text-[14px] leading-relaxed text-[#a3a9b8]">
                 Registered participants use the Faculty hub for Microsoft Teams links, coordinator
-                broadcasts, speaker Q&amp;A, daily 4-digit attendance check-in, guided reflections
-                and QR-verifiable e-certificate downloads.
+                broadcasts, speaker Q&amp;A, daily 4-digit attendance check-in and guided evening
+                reflections.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button
@@ -484,7 +484,7 @@ export default function HomePage() {
                   href="/poster"
                   className="btn-secondary inline-flex h-10 items-center px-5 text-[13px] font-medium"
                 >
-                  Official poster
+                  Official brochure
                 </Link>
               </div>
             </div>
@@ -533,10 +533,7 @@ export default function HomePage() {
                   Faculty hub
                 </Link>
                 <Link href="/poster" className="transition-colors hover:text-[#eef0f5]">
-                  Official poster
-                </Link>
-                <Link href="/admin" className="transition-colors hover:text-[#eef0f5]">
-                  Coordinator admin
+                  Official brochure
                 </Link>
               </div>
             </div>

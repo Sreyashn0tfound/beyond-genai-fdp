@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { addDoc, collection, getDocs } from "firebase/firestore";
 import { db, type Participant } from "@/lib/store";
+import { getSession } from "@/lib/auth.server";
 import { buildBroadcastEmailHtml, isMailerConfigured, sendMail } from "@/lib/mailer";
 
 export async function POST(req: Request) {
@@ -9,19 +10,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Firebase not configured." }, { status: 500 });
     }
 
+    const session = await getSession();
+    if (!session || session.role !== "admin") {
+      return NextResponse.json({ error: "Unauthorized admin session." }, { status: 401 });
+    }
+
     const body = (await req.json()) as {
-      passcode?: string;
       title?: string;
       body?: string;
       day?: number;
       author?: string;
       sendEmail?: boolean;
     };
-
-    const expectedPass = process.env.NEXT_PUBLIC_ADMIN_PASSCODE || "admin@123";
-    if (body.passcode !== expectedPass) {
-      return NextResponse.json({ error: "Unauthorized coordinator passcode." }, { status: 401 });
-    }
 
     const title = (body.title || "").trim();
     const message = (body.body || "").trim();

@@ -7,12 +7,10 @@ import {
   Megaphone,
   MessageSquare,
   FileText,
-  Award,
   Video,
   ArrowUpRight,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { CredentialPassCard } from "@/components/CredentialPassCard";
 import { FDP_DAYS, FDP_INFO } from "@/lib/fdp-data";
 
 interface HeroHubPreviewProps {
@@ -110,13 +108,6 @@ export function HeroHubPreview({ onOpenRegister }: HeroHubPreviewProps) {
                   </span>
                   <span className="font-mono text-[11px] tabular-nums text-[#767e91]">5</span>
                 </div>
-                <div className="flex h-8 items-center justify-between px-2.5 text-[#a3a9b8]">
-                  <span className="flex items-center gap-2.5">
-                    <Award className="h-4 w-4 text-[#767e91]" strokeWidth={1.5} />
-                    E-certificate
-                  </span>
-                  <span className="font-mono text-[11px] tabular-nums text-[#4cc38a]">80%</span>
-                </div>
               </div>
             </div>
 
@@ -184,22 +175,15 @@ export function HeroHubPreview({ onOpenRegister }: HeroHubPreviewProps) {
 
             {/* 4-Card Crafted Stat Row (with tilted physical Credential Pass + Single-Accent Cadence Bars) */}
             <div className="mt-6 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-12">
-              {/* Card 1: Certificate Rule + Tilted Physical Credential Card */}
-              <div className="relative overflow-hidden rounded-[12px] border border-[#eef0f5]/[0.08] bg-[#131720] p-4 xl:col-span-4">
-                <div className="relative z-10 max-w-[55%]">
-                  <p className="text-[12px] text-[#a3a9b8]">Certificate rule</p>
-                  <p className="mt-2 font-mono text-[28px] font-medium leading-none tabular-nums text-[#eef0f5]">
-                    80%
-                  </p>
-                  <p className="mt-3 font-mono text-[11px] tabular-nums text-[#4cc38a]">
-                    4 of 5 <span className="text-[#767e91]">sessions min</span>
-                  </p>
-                </div>
-                <CredentialPassCard
-                  holderName="NCET Verified"
-                  certId="FDP26"
-                  className="absolute -bottom-3 -right-3 -rotate-6"
-                />
+              {/* Card 1: Attendance Rule */}
+              <div className="rounded-[12px] border border-[#eef0f5]/[0.08] bg-[#131720] p-4 xl:col-span-4">
+                <p className="text-[12px] text-[#a3a9b8]">Attendance threshold</p>
+                <p className="mt-2 font-mono text-[28px] font-medium leading-none tabular-nums text-[#eef0f5]">
+                  80%
+                </p>
+                <p className="mt-3 font-mono text-[11px] tabular-nums text-[#4cc38a]">
+                  4 of 5 <span className="text-[#767e91]">sessions minimum</span>
+                </p>
               </div>
 
               {/* Card 2: Active Day Speaker */}

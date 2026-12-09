@@ -41,12 +41,13 @@ export const FDP_INFO = {
     { name: "Prof. Nithyakalyani", role: "Co-coordinator" },
   ],
   committee: [
-    { role: "Patron", name: "Dr. Thippeswamy" },
+    { role: "Patron", name: "Dr. Thippeswamy G, Principal" },
     { role: "Chairperson", name: "Dr. Rashmi P Karchi" },
     { role: "FDP Coordinator", name: "Prof. Vijayakala" },
     { role: "Co-coordinator", name: "Prof. Nithyakalyani" },
+    { role: "Technical Support", name: "Mr. Naveen" },
     { role: "Registration & Communication", name: "Prof. Shivalila" },
-    { role: "Technical Support", name: "Naveen" },
+    { role: "Documentation & Feedback", name: "Prof. Vijayakala / Prof. Nithyakalyani" },
   ],
   sessionFormat: [
     { label: "Welcome, context & learning objectives", minutes: 10 },
@@ -68,9 +69,9 @@ export const FDP_DAYS: FdpDay[] = [
     speaker: {
       name: "Dr. Kumaran U.",
       credentials: "M.Tech., Ph.D",
-      role: "Assistant Professor (Sl. Gd.), Dept. of CSE",
-      organization: "School of Computing",
-      shortOrg: "School of Computing",
+      role: "Assistant Professor (Sl. Gd.), Dept. of CSE, School of Computing",
+      organization: "Amrita Vishwa Vidyapeetham",
+      shortOrg: "Amrita Bengaluru",
       location: "Bengaluru",
     },
     topics: [
@@ -238,7 +239,7 @@ export const HERO_ARTIFACTS = [
     metric1Label: "Programme Span",
     metric1Value: "14–18 Dec",
     metric1Sub: "6:00 – 8:00 PM IST",
-    metric2Label: "Cert Threshold",
+    metric2Label: "Attendance Rule",
     metric2Value: "80%",
     metric2Sub: "Min 4 of 5 Sessions",
   },

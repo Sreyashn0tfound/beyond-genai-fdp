@@ -50,6 +50,8 @@ export function RegisterModal({ open, onClose }: RegisterModalProps) {
       });
       const data = (await res.json()) as {
         ok?: boolean;
+        role?: "admin" | "instructor" | "participant";
+        redirectTo?: string;
         participant?: { profileCompleted?: boolean };
         error?: string;
       };
@@ -60,7 +62,11 @@ export function RegisterModal({ open, onClose }: RegisterModalProps) {
 
       window.dispatchEvent(new Event("fdp-auth-change"));
       onClose();
-      if (mode === "register" || !data.participant?.profileCompleted) {
+      if (data.role === "admin" || data.redirectTo === "/admin") {
+        router.push("/admin");
+      } else if (data.role === "instructor" || data.redirectTo === "/instructor") {
+        router.push("/instructor");
+      } else if (mode === "register" || !data.participant?.profileCompleted) {
         router.push("/onboarding");
       } else {
         router.push("/hub");

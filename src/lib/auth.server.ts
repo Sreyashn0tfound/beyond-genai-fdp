@@ -1,7 +1,15 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
+import type { UserRole } from "@/lib/accounts.server";
 
 export const SESSION_COOKIE_NAME = "fdp_session";
+
+export interface SessionPayload {
+  email: string;
+  role: UserRole;
+  name?: string;
+  assignedDay?: number;
+}
 
 function getSecret(): string {
   return (
@@ -36,10 +44,17 @@ export function hashOtp(email: string, code: string): string {
     .digest("hex");
 }
 
-export function signSessionToken(email: string): string {
+export function signSessionToken(
+  email: string,
+  role: UserRole = "participant",
+  extra?: { name?: string; assignedDay?: number }
+): string {
   const payload = Buffer.from(
     JSON.stringify({
       email: email.trim().toLowerCase(),
+      role,
+      name: extra?.name,
+      assignedDay: extra?.assignedDay,
       exp: Date.now() + 1000 * 60 * 60 * 24 * 14, // 14 days
     })
   ).toString("base64url");
@@ -47,7 +62,7 @@ export function signSessionToken(email: string): string {
   return `${payload}.${sig}`;
 }
 
-export function verifySessionToken(token: string | undefined): { email: string } | null {
+export function verifySessionToken(token: string | undefined): SessionPayload | null {
   if (!token || !token.includes(".")) return null;
   const [payload, sig] = token.split(".");
   const expected = crypto.createHmac("sha256", getSecret()).update(payload).digest("base64url");
@@ -56,25 +71,41 @@ export function verifySessionToken(token: string | undefined): { email: string }
   try {
     const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
       email: string;
+      role?: UserRole;
+      name?: string;
+      assignedDay?: number;
       exp: number;
     };
     if (!parsed.email || Date.now() > parsed.exp) return null;
-    return { email: parsed.email };
+    return {
+      email: parsed.email,
+      role: parsed.role || "participant",
+      name: parsed.name,
+      assignedDay: parsed.assignedDay,
+    };
   } catch {
     return null;
   }
 }
 
-export async function getSessionEmail(): Promise<string | null> {
+export async function getSession(): Promise<SessionPayload | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
-  const verified = verifySessionToken(token);
-  return verified ? verified.email : null;
+  return verifySessionToken(token);
 }
 
-export async function setSessionCookie(email: string) {
+export async function getSessionEmail(): Promise<string | null> {
+  const session = await getSession();
+  return session ? session.email : null;
+}
+
+export async function setSessionCookie(
+  email: string,
+  role: UserRole = "participant",
+  extra?: { name?: string; assignedDay?: number }
+) {
   const store = await cookies();
-  store.set(SESSION_COOKIE_NAME, signSessionToken(email), {
+  store.set(SESSION_COOKIE_NAME, signSessionToken(email, role, extra), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
