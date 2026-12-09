@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Clock, Users, ShieldCheck, Check } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -11,37 +12,76 @@ import { HeroHubPreview } from "@/components/HeroHubPreview";
 import { RegisterModal } from "@/components/RegisterModal";
 import { FDP_DAYS, FDP_INFO, HERO_ARTIFACTS } from "@/lib/fdp-data";
 
+const KineticArmillary3D = dynamic(
+  () => import("@/components/KineticArmillary3D").then((m) => m.KineticArmillary3D),
+  { ssr: false }
+);
+
 const ARTIFACT_PINS: Record<string, ArtifactPin[]> = {
   bonsai: [
-    { label: "14–18 Dec · 6–8 PM", anchorX: 34, anchorY: 27, tagX: 16, tagY: 16, accent: true },
-    { label: "Dr. Kumaran U.", anchorX: 66, anchorY: 32, tagX: 84, tagY: 20 },
-    { label: "Multimodal & SLMs", anchorX: 30, anchorY: 56, tagX: 15, tagY: 66 },
-    { label: "5 live evening sessions", anchorX: 68, anchorY: 74, tagX: 84, tagY: 82 },
+    { label: "Day 1 · 14 Dec · 18:00 IST", anchorX: 34, anchorY: 27, tagX: 16, tagY: 16, accent: true },
+    { label: "Dr. Kumaran U. · Amrita", anchorX: 66, anchorY: 32, tagX: 84, tagY: 20 },
+    { label: "Transformers & Multimodal AI", anchorX: 30, anchorY: 56, tagX: 15, tagY: 66 },
+    { label: "Small Language Models", anchorX: 68, anchorY: 74, tagX: 84, tagY: 82 },
   ],
   astrolabe: [
-    { label: "Day 2 · Research AI", anchorX: 36, anchorY: 26, tagX: 16, tagY: 16, accent: true },
-    { label: "BIT Bengaluru Dean", anchorX: 67, anchorY: 32, tagX: 85, tagY: 22 },
-    { label: "Consensus · Zotero", anchorX: 31, anchorY: 58, tagX: 15, tagY: 68 },
-    { label: "Human-verified citations", anchorX: 66, anchorY: 74, tagX: 83, tagY: 83 },
+    { label: "Day 2 · 15 Dec · Research AI", anchorX: 36, anchorY: 26, tagX: 16, tagY: 16, accent: true },
+    { label: "Dr. T. Vijaya Kumar · BIT", anchorX: 67, anchorY: 32, tagX: 85, tagY: 22 },
+    { label: "Consensus · NotebookLM · Zotero", anchorX: 31, anchorY: 58, tagX: 15, tagY: 68 },
+    { label: "Verified academic synthesis", anchorX: 66, anchorY: 74, tagX: 83, tagY: 83 },
+  ],
+  gauge: [
+    { label: "Day 3 · 16 Dec · RAG Systems", anchorX: 35, anchorY: 28, tagX: 16, tagY: 17, accent: true },
+    { label: "Achuthananda M P · Akamai", anchorX: 66, anchorY: 32, tagX: 85, tagY: 21 },
+    { label: "Chunking & Vector Retrieval", anchorX: 32, anchorY: 58, tagX: 15, tagY: 68 },
+    { label: "Citation-grounded Q&A", anchorX: 67, anchorY: 73, tagX: 84, tagY: 82 },
   ],
   crane: [
-    { label: "Day 4 · Agentic AI", anchorX: 38, anchorY: 30, tagX: 17, tagY: 17, accent: true },
-    { label: "Paneendra · Oracle", anchorX: 68, anchorY: 34, tagX: 85, tagY: 22 },
-    { label: "LangGraph · CrewAI", anchorX: 32, anchorY: 58, tagX: 15, tagY: 68 },
-    { label: "Multi-agent workflows", anchorX: 66, anchorY: 74, tagX: 83, tagY: 83 },
+    { label: "Day 4 · 17 Dec · Agentic AI", anchorX: 38, anchorY: 30, tagX: 17, tagY: 17, accent: true },
+    { label: "Paneendra Mankale · Oracle", anchorX: 68, anchorY: 34, tagX: 85, tagY: 22 },
+    { label: "LangGraph · CrewAI · AutoGen", anchorX: 32, anchorY: 58, tagX: 15, tagY: 68 },
+    { label: "Bounded multi-agent loops", anchorX: 66, anchorY: 74, tagX: 83, tagY: 83 },
+  ],
+  compass: [
+    { label: "Day 5 · 18 Dec · Responsible AI", anchorX: 35, anchorY: 28, tagX: 16, tagY: 17, accent: true },
+    { label: "Rajesh Katta · Accenture MD", anchorX: 67, anchorY: 33, tagX: 85, tagY: 21 },
+    { label: "Explainability · SHAP & LIME", anchorX: 32, anchorY: 58, tagX: 15, tagY: 68 },
+    { label: "Governance & Physical AI", anchorX: 67, anchorY: 74, tagX: 84, tagY: 82 },
   ],
 };
 
+function getAutoStageForIstDate(): { stage: "armillary" | number; day: number } {
+  const now = new Date();
+  const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+  const ist = new Date(utcMs + 5.5 * 3600000);
+  const iso = `${ist.getFullYear()}-${String(ist.getMonth() + 1).padStart(2, "0")}-${String(
+    ist.getDate()
+  ).padStart(2, "0")}`;
+
+  const matched = HERO_ARTIFACTS.find((a) => a.isoDate === iso);
+  if (matched) {
+    return { stage: matched.day, day: matched.day };
+  }
+  return { stage: "armillary", day: 1 };
+}
+
 export default function HomePage() {
   const [registerOpen, setRegisterOpen] = useState(false);
-  const [artifactIdx, setArtifactIdx] = useState(0);
-  const [renderMode, setRenderMode] = useState<"glyphs" | "sculpture">("glyphs");
+  // "armillary" (flagship 3D kinetic 5-ring monument before Dec 14) OR 1..5 (auto-switches on 14–18 Dec!)
+  const [heroStage, setHeroStage] = useState<"armillary" | number>("armillary");
   const [selectedDay, setSelectedDay] = useState(1);
 
-  const activeArtifact = HERO_ARTIFACTS[artifactIdx];
+  const activeArtifact =
+    typeof heroStage === "number"
+      ? HERO_ARTIFACTS.find((a) => a.day === heroStage) ?? HERO_ARTIFACTS[0]
+      : HERO_ARTIFACTS[0];
   const currentDay = FDP_DAYS.find((d) => d.day === selectedDay) ?? FDP_DAYS[0];
 
   useEffect(() => {
+    const auto = getAutoStageForIstDate();
+    setHeroStage(auto.stage);
+    setSelectedDay(auto.day);
+
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("register") === "1") {
@@ -108,61 +148,57 @@ export default function HomePage() {
               </div>
             </motion.div>
 
-            {/* Right Signature Visual: Living AI Glyph Matrix / Studio Sculpture + Pinned Callouts */}
+            {/* Right Signature Visual: Oversized 3D 5-Ring Armillary Monument + 5 Auto-Switching Day Sculptures */}
             <div className="flex flex-col items-center lg:col-span-7">
-              <div className="relative h-[340px] w-[340px] sm:h-[430px] sm:w-[430px] lg:h-[460px] lg:w-[460px]">
-                <ParticleArtifact
-                  imageSrc={activeArtifact.image}
-                  alt={activeArtifact.name}
-                  mode={renderMode}
-                  pins={ARTIFACT_PINS[activeArtifact.id] ?? []}
-                  className="h-full w-full"
-                />
+              <div className="relative h-[380px] w-full max-w-[440px] sm:h-[500px] sm:max-w-[540px] lg:h-[540px] lg:max-w-[580px]">
+                {heroStage === "armillary" ? (
+                  <KineticArmillary3D
+                    onSelectDay={(day) => {
+                      setHeroStage(day);
+                      setSelectedDay(day);
+                    }}
+                    className="h-full w-full"
+                  />
+                ) : (
+                  <ParticleArtifact
+                    imageSrc={activeArtifact.image}
+                    alt={activeArtifact.name}
+                    pins={ARTIFACT_PINS[activeArtifact.id] ?? []}
+                    className="h-full w-full"
+                  />
+                )}
               </div>
 
-              {/* Quiet Specimen & Render-Mode Switcher */}
-              <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-                <div className="flex items-center gap-1 rounded-[10px] border border-[#eef0f5]/[0.1] bg-[#0d1017]/85 p-1 backdrop-blur-md">
-                  {HERO_ARTIFACTS.map((item, idx) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setArtifactIdx(idx)}
-                      className={`h-7 rounded-[7px] px-2.5 text-[12px] transition-colors ${
-                        idx === artifactIdx
-                          ? "bg-[#1c212e] font-medium text-[#eef0f5]"
-                          : "text-[#a3a9b8] hover:text-[#eef0f5]"
-                      }`}
-                    >
-                      {item.name}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-1 rounded-[10px] border border-[#eef0f5]/[0.1] bg-[#0d1017]/85 p-1 font-mono text-[11px] backdrop-blur-md">
+              {/* Quiet Monument + 5-Day Sculpture Switcher (Auto-switches on 14–18 Dec IST) */}
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-1 rounded-[10px] border border-[#eef0f5]/[0.1] bg-[#0d1017]/88 p-1 backdrop-blur-md">
+                <button
+                  type="button"
+                  onClick={() => setHeroStage("armillary")}
+                  className={`h-7 rounded-[7px] px-2.5 text-[12px] transition-colors duration-150 ${
+                    heroStage === "armillary"
+                      ? "bg-[#1c212e] font-medium text-[#eef0f5]"
+                      : "text-[#a3a9b8] hover:text-[#eef0f5]"
+                  }`}
+                >
+                  Horizon monument
+                </button>
+                {HERO_ARTIFACTS.map((item) => (
                   <button
+                    key={item.id}
                     type="button"
-                    onClick={() => setRenderMode("glyphs")}
-                    className={`h-7 rounded-[7px] px-2.5 transition-colors ${
-                      renderMode === "glyphs"
+                    onClick={() => {
+                      setHeroStage(item.day);
+                      setSelectedDay(item.day);
+                    }}
+                    className={`h-7 rounded-[7px] px-2.5 font-mono text-[11px] tabular-nums transition-colors duration-150 ${
+                      heroStage === item.day
                         ? "bg-[#1c212e] font-medium text-[#eef0f5]"
-                        : "text-[#767e91] hover:text-[#eef0f5]"
+                        : "text-[#a3a9b8] hover:text-[#eef0f5]"
                     }`}
                   >
-                    Glyph matrix
+                    Day {item.day}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setRenderMode("sculpture")}
-                    className={`h-7 rounded-[7px] px-2.5 transition-colors ${
-                      renderMode === "sculpture"
-                        ? "bg-[#1c212e] font-medium text-[#eef0f5]"
-                        : "text-[#767e91] hover:text-[#eef0f5]"
-                    }`}
-                  >
-                    Sculpture
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
           </div>
